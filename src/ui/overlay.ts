@@ -8,11 +8,19 @@ import { getFishById } from '../systems/fishing';
 import { getAllFurniture, getFurnitureById, isShopOpen } from '../systems/shop';
 import {
   getCurrentGameClock,
+  getDebugHourOverride,
   getTimeOfDayLabel,
   isDebugFastForward,
   isDebugUrl,
   setDebugFastForward,
+  setDebugHourOverride,
 } from '../systems/time';
+
+export interface ShopModalCallbacks {
+  onAfterSell?: (fishName: string) => void;
+  onAfterBuy?: (furnitureName: string) => void;
+  onClosedShop?: () => void;
+}
 
 class UIOverlay {
   private root: HTMLElement;
@@ -111,11 +119,27 @@ class UIOverlay {
     const state = gameStore.getState();
     const clock = getCurrentGameClock();
     const todLabel = getTimeOfDayLabel(clock.timeOfDay);
+    const duel = gameStore.getActiveDuel();
+    const mongVisiting = gameStore.isMongVisiting();
+
+    const statusPills = [
+      duel
+        ? `<div class="hud-pill duel-pill" id="duel-hud-pill">🎣 대결 중 ${duel.attempts}/${duel.maxAttempts}</div>`
+        : '',
+      mongVisiting
+        ? `<div class="hud-pill" id="visit-hud-pill">🐑 몽이 집 구경 중</div>`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('');
 
     this.hudEl.innerHTML = `
-      <div class="hud-pill interactive">
-        <span>🕒 ${clock.formattedTime} (${todLabel})</span>
-        <span>🪙 ${state.player.coins.toLocaleString()}</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <div class="hud-pill interactive">
+          <span>🕒 ${clock.formattedTime} (${todLabel})</span>
+          <span>🪙 ${state.player.coins.toLocaleString()}</span>
+        </div>
+        ${statusPills}
       </div>
       <div class="hud-actions interactive">
         <button class="btn" id="btn-bag">🎒 가방 (${state.inventory.length}/20)</button>
@@ -133,25 +157,89 @@ class UIOverlay {
   private renderDebugBar(): void {
     if (!isDebugUrl()) {
       this.debugBar.innerHTML = '';
+      this.debugBar.style.display = 'none';
       return;
     }
     this.debugBar.className = 'debug-bar interactive';
+    this.debugBar.style.display = this.dialogueRoot.innerHTML !== '' ? 'none' : 'flex';
     const active = isDebugFastForward();
+    const hourOverride = getDebugHourOverride();
     const clock = getCurrentGameClock();
+    const state = gameStore.getState();
+    const dotoF = gameStore.getResidentState('doto').friendship;
+    const soraF = gameStore.getResidentState('sora').friendship;
+    const mongF = gameStore.getResidentState('mong').friendship;
+
     this.debugBar.innerHTML = `
-      <span>DEBUG · ${clock.dayKey} ${clock.formattedTime}</span>
-      <button class="btn" id="btn-ff" style="padding:3px 8px;font-size:11px;">
-        ${active ? '⏩ 빨리감기 중 (1분=1일)' : '▶ 시간 빨리감기'}
+      <span>DEBUG · ${clock.dayKey} ${clock.formattedTime} · 가구${state.house.furniture.length} · 호감(${dotoF}/${soraF}/${mongF})</span>
+      <button class="btn" id="btn-ff" style="padding:2px 6px;font-size:10px;">
+        ${active ? '⏩ 빨리감기 중' : '▶ 빨리감기'}
       </button>
+      <button class="btn" data-dbg-hour="8" style="padding:2px 6px;font-size:10px;">08시</button>
+      <button class="btn" data-dbg-hour="11" style="padding:2px 6px;font-size:10px;">11시</button>
+      <button class="btn" data-dbg-hour="14" style="padding:2px 6px;font-size:10px;">14시</button>
+      <button class="btn" data-dbg-hour="18" style="padding:2px 6px;font-size:10px;">18시</button>
+      <button class="btn" data-dbg-hour="23" style="padding:2px 6px;font-size:10px;">23시</button>
+      ${
+        hourOverride !== null
+          ? `<button class="btn" id="btn-dbg-realtime" style="padding:2px 6px;font-size:10px;">실시간</button>`
+          : ''
+      }
+      <button class="btn" id="btn-dbg-friend" style="padding:2px 6px;font-size:10px;">+호감25</button>
+      <button class="btn" id="btn-dbg-furn5" style="padding:2px 6px;font-size:10px;">가구5개</button>
+      <button class="btn" id="btn-dbg-fish" style="padding:2px 6px;font-size:10px;">+붕어</button>
     `;
+
     this.debugBar.querySelector('#btn-ff')?.addEventListener('click', () => {
       setDebugFastForward(!isDebugFastForward());
       this.renderDebugBar();
       this.renderHud();
     });
+    this.debugBar.querySelectorAll('[data-dbg-hour]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const h = Number((el as HTMLElement).dataset.dbgHour);
+        setDebugHourOverride(h);
+        this.renderDebugBar();
+        this.renderHud();
+      });
+    });
+    this.debugBar.querySelector('#btn-dbg-realtime')?.addEventListener('click', () => {
+      setDebugHourOverride(null);
+      this.renderDebugBar();
+      this.renderHud();
+    });
+    this.debugBar.querySelector('#btn-dbg-friend')?.addEventListener('click', () => {
+      for (const id of ['doto', 'sora', 'mong']) {
+        const cur = gameStore.getResidentState(id).friendship;
+        gameStore.setResidentFriendship(id, cur + 25);
+      }
+      this.showToast('DEBUG: 주민 호감도 +25');
+    });
+    this.debugBar.querySelector('#btn-dbg-furn5')?.addEventListener('click', () => {
+      const sample: { itemId: string; x: number; y: number }[] = [
+        { itemId: 'furn_star_rug', x: 0, y: 0 },
+        { itemId: 'furn_shell_lamp', x: 3, y: 0 },
+        { itemId: 'furn_table', x: 5, y: 0 },
+        { itemId: 'furn_chair', x: 0, y: 3 },
+        { itemId: 'furn_plant', x: 6, y: 3 },
+      ];
+      let added = 0;
+      for (const item of sample) {
+        if (gameStore.getState().house.furniture.length >= 5) break;
+        gameStore.addItem(item.itemId, 1);
+        if (gameStore.placeFurniture(item.itemId, item.x, item.y, 0)) {
+          added++;
+        }
+      }
+      this.showToast(`DEBUG: 집 가구 ${gameStore.getState().house.furniture.length}개 (+${added})`);
+    });
+    this.debugBar.querySelector('#btn-dbg-fish')?.addEventListener('click', () => {
+      gameStore.addItem('fish_crucian', 1);
+      this.showToast('DEBUG: 붕어 1마리 추가');
+    });
   }
 
-  showFishCard(fish: FishDef, sizeCm: number): void {
+  showFishCard(fish: FishDef, sizeCm: number, onClose?: () => void): void {
     const rarityLabel =
       fish.rarity === 'rare' ? '귀함 ★' : fish.rarity === 'uncommon' ? '보통' : '흔함';
     this.modalRoot.innerHTML = `
@@ -170,8 +258,12 @@ class UIOverlay {
         </div>
       </div>
     `;
-    this.modalRoot.querySelector('#btn-close-modal')?.addEventListener('click', () => this.closeModal());
-    this.modalRoot.querySelector('#btn-fish-ok')?.addEventListener('click', () => this.closeModal());
+    const close = () => {
+      this.closeModal();
+      onClose?.();
+    };
+    this.modalRoot.querySelector('#btn-close-modal')?.addEventListener('click', close);
+    this.modalRoot.querySelector('#btn-fish-ok')?.addEventListener('click', close);
   }
 
   showDialogue(
@@ -180,8 +272,29 @@ class UIOverlay {
     choices: DialogueChoice[] | undefined,
     onChoice: (choice?: DialogueChoice) => void
   ): void {
+    this.debugBar.style.display = 'none';
     let idx = 0;
+    let replyText: string | null = null;
+    let pickedChoice: DialogueChoice | undefined;
+
     const render = () => {
+      if (replyText !== null) {
+        this.dialogueRoot.innerHTML = `
+          <div class="dialogue-box interactive">
+            <div class="dialogue-speaker">${speaker}</div>
+            <p class="dialogue-text">${replyText}</p>
+            <div class="dialogue-choices">
+              <button class="btn btn-primary" id="btn-dlg-reply-done">닫기</button>
+            </div>
+          </div>
+        `;
+        this.dialogueRoot.querySelector('#btn-dlg-reply-done')?.addEventListener('click', () => {
+          this.closeDialogue();
+          onChoice(pickedChoice);
+        });
+        return;
+      }
+
       const isLast = idx >= lines.length - 1;
       const buttonsHtml =
         isLast && choices && choices.length > 0
@@ -214,8 +327,15 @@ class UIOverlay {
       this.dialogueRoot.querySelectorAll('[data-choice]').forEach((el) => {
         el.addEventListener('click', () => {
           const ci = Number((el as HTMLElement).dataset.choice);
-          this.closeDialogue();
-          onChoice(choices?.[ci]);
+          const chosen = choices?.[ci];
+          if (chosen?.reply) {
+            pickedChoice = chosen;
+            replyText = chosen.reply;
+            render();
+          } else {
+            this.closeDialogue();
+            onChoice(chosen);
+          }
         });
       });
     };
@@ -224,6 +344,9 @@ class UIOverlay {
 
   closeDialogue(): void {
     this.dialogueRoot.innerHTML = '';
+    if (isDebugUrl()) {
+      this.debugBar.style.display = 'flex';
+    }
   }
 
   isModalOpen(): boolean {
@@ -272,11 +395,15 @@ class UIOverlay {
     this.modalRoot.querySelector('#btn-close-modal')?.addEventListener('click', () => this.closeModal());
   }
 
-  openShopModal(): void {
+  openShopModal(callbacks?: ShopModalCallbacks): void {
     gameStore.refreshShopIfNewDay(false);
     const clock = getCurrentGameClock();
     if (!isShopOpen(clock.hour)) {
-      this.showToast('도토네 가게는 07:00~22:00에 열려요!');
+      if (callbacks?.onClosedShop) {
+        callbacks.onClosedShop();
+      } else {
+        this.showToast('도토네 가게는 07:00~22:00에 열려요!');
+      }
       return;
     }
 
@@ -331,10 +458,16 @@ class UIOverlay {
       this.modalRoot.querySelectorAll('[data-sell]').forEach((el) => {
         el.addEventListener('click', () => {
           const id = (el as HTMLElement).dataset.sell!;
+          const hadFirstSale = Boolean(gameStore.getWorldFlags()['first_sale_done']);
           const res = gameStore.sellFish(id);
           if (res.ok) {
             soundEngine.playCoin();
             this.showToast(`+${res.earned} 말랑 코인!`);
+            if (!hadFirstSale && callbacks?.onAfterSell) {
+              this.closeModal();
+              callbacks.onAfterSell(res.fishName ?? '물고기');
+              return;
+            }
             render();
           }
         });
@@ -342,10 +475,18 @@ class UIOverlay {
       this.modalRoot.querySelectorAll('[data-buy]').forEach((el) => {
         el.addEventListener('click', () => {
           const id = (el as HTMLElement).dataset.buy!;
+          const flags = gameStore.getWorldFlags();
+          const shouldCelebrateFirstBuy =
+            Boolean(flags['first_sale_done']) && !flags['first_buy_done'];
           const res = gameStore.buyFurniture(id);
           if (res.ok) {
             soundEngine.playCoin();
             this.showToast('가구를 샀어요! 집 안에서 배치해 보세요.');
+            if (shouldCelebrateFirstBuy && callbacks?.onAfterBuy) {
+              this.closeModal();
+              callbacks.onAfterBuy(res.furnitureName ?? '가구');
+              return;
+            }
             render();
           } else {
             this.showToast(res.reason ?? '구매할 수 없어요.');

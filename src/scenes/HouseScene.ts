@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { RuleDialogueProvider } from '../dialogue/ruleProvider';
 import { gameStore } from '../store/gameStore';
 import { soundEngine } from '../systems/audio';
 import {
@@ -21,6 +22,9 @@ export class HouseScene extends Phaser.Scene {
   private furnitureLayer!: Phaser.GameObjects.Group;
   private previewRect!: Phaser.GameObjects.Rectangle;
   private hoverGrid: { x: number; y: number } | null = null;
+  private dialogueProvider = new RuleDialogueProvider();
+  private visitorSprite?: Phaser.GameObjects.Image;
+  private visitorLabel?: Phaser.GameObjects.Text;
 
   constructor() {
     super({ key: 'HouseScene' });
@@ -66,6 +70,14 @@ export class HouseScene extends Phaser.Scene {
     this.renderFurniture();
     this.refreshToolbar();
 
+    if (gameStore.isMongVisiting()) {
+      uiOverlay.setFurnitureToolbar(false);
+      this.spawnVisitingMong();
+      this.time.delayedCall(250, () => {
+        void this.runMongHouseVisit();
+      });
+    }
+
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       const gx = Math.floor((p.x - this.originX) / ROOM_TILE);
       const gy = Math.floor((p.y - this.originY) / ROOM_TILE);
@@ -101,7 +113,7 @@ export class HouseScene extends Phaser.Scene {
         return;
       }
 
-      // 배치된 가구 클릭 시 회전 또는 치우기
+      // 배치된 가구 클릭 시 치우기
       const furnList = gameStore.getState().house.furniture;
       const hitIdx = furnList.findIndex((f) => {
         const def = getFurnitureById(f.itemId);
@@ -134,6 +146,62 @@ export class HouseScene extends Phaser.Scene {
     });
   }
 
+  private spawnVisitingMong(): void {
+    const px = this.originX + 4 * ROOM_TILE + ROOM_TILE / 2;
+    const py = this.originY + 4 * ROOM_TILE + ROOM_TILE / 2;
+    this.visitorSprite = this.add.image(px, py, 'char_mong').setScale(1.4).setDepth(7);
+    this.visitorLabel = this.add
+      .text(px, py - 16, '몽이', {
+        fontSize: '8px',
+        color: '#3c2f27',
+        backgroundColor: '#fff9efee',
+        padding: { x: 3, y: 1 },
+      })
+      .setOrigin(0.5)
+      .setDepth(8);
+  }
+
+  private async runMongHouseVisit(): Promise<void> {
+    const runStep = async (followOf?: string): Promise<string | null> => {
+      const ctx = gameStore.buildDialogueContext('mong', {
+        trigger: 'enterHouse',
+        followOf,
+      });
+      const res = await this.dialogueProvider.getDialogue('mong', ctx);
+      if (!res) return null;
+
+      if (res.effect) {
+        gameStore.applyDialogueEffect('mong', res.effect);
+      }
+      gameStore.recordTalk('mong', res.nodeId, false);
+
+      return new Promise<string | null>((resolve) => {
+        uiOverlay.showDialogue('몽이', res.lines, res.choices, (choice) => {
+          if (choice?.effect) {
+            gameStore.applyDialogueEffect('mong', choice.effect);
+          }
+          resolve(res.nodeId);
+        });
+      });
+    };
+
+    const step1 = await runStep();
+    if (!step1) return;
+    const step2 = await runStep(step1);
+    if (step2) {
+      await runStep(step2);
+    }
+
+    gameStore.finishHouseVisit();
+    this.visitorSprite?.destroy();
+    this.visitorSprite = undefined;
+    this.visitorLabel?.destroy();
+    this.visitorLabel = undefined;
+    this.refreshToolbar();
+    uiOverlay.renderHud();
+    uiOverlay.showToast('🐑 몽이가 집 구경을 마치고 돌아갔어요! (호감도 +5)');
+  }
+
   private rotateSelection(): void {
     this.currentRot = ((this.currentRot + 1) % 4) as 0 | 1 | 2 | 3;
     this.refreshToolbar();
@@ -141,6 +209,10 @@ export class HouseScene extends Phaser.Scene {
   }
 
   private refreshToolbar(): void {
+    if (gameStore.isMongVisiting()) {
+      uiOverlay.setFurnitureToolbar(false);
+      return;
+    }
     const state = gameStore.getState();
     if (
       this.selectedItemId &&

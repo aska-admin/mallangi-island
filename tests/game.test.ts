@@ -137,18 +137,21 @@ describe('주민 대사(P1-2 반복 금지) & 길찾기', () => {
     const provider = new RuleDialogueProvider(() => 0);
     const baseSave = createInitialSaveData('말랑이');
     const doto = baseSave.residents.find((r) => r.id === 'doto')!;
-    doto.memory.push({ day: '2026-12-17', type: 'sold', detail: '붕어' });
 
     const res = await provider.getDialogue('doto', {
       playerName: '말랑이',
       timeOfDay: 'day',
+      hour: 14,
       dayKey: '2026-12-17',
       shopOpen: true,
       placedFurnitureCount: 0,
+      trigger: 'afterSell',
+      fishName: '붕어',
       residentState: doto,
     });
-    expect(res.nodeId).toBe('doto_first_sale_celebrate');
-    expect(res.lines.join(' ')).toContain('말랑이');
+    expect(res).not.toBeNull();
+    expect(res!.nodeId).toBe('doto_e01');
+    expect(res!.lines.join(' ')).toContain('붕어');
   });
 
   it('같은 대사는 3일 이내 반복하지 않고, 3일이 지나면 다시 선택할 수 있다', async () => {
@@ -160,44 +163,49 @@ describe('주민 대사(P1-2 반복 금지) & 길찾기', () => {
     const first = await provider.getDialogue('sora', {
       playerName: '말랑이',
       timeOfDay: 'day',
+      hour: 14,
       dayKey: '2026-12-17',
       shopOpen: true,
       placedFurnitureCount: 0,
       residentState: sora,
     });
+    expect(first).not.toBeNull();
 
     // 같은 날(0일) 및 2일 후(2026-12-19)에는 직전 대사 제외
-    sora.recentDialogues.push({ id: first.nodeId, day: '2026-12-17' });
+    sora.recentDialogues.push({ id: first!.nodeId, day: '2026-12-17' });
     const day0 = await provider.getDialogue('sora', {
       playerName: '말랑이',
       timeOfDay: 'day',
+      hour: 14,
       dayKey: '2026-12-17',
       shopOpen: true,
       placedFurnitureCount: 0,
       residentState: sora,
     });
-    expect(day0.nodeId).not.toBe(first.nodeId);
+    expect(day0!.nodeId).not.toBe(first!.nodeId);
 
     const day2 = await provider.getDialogue('sora', {
       playerName: '말랑이',
       timeOfDay: 'day',
+      hour: 14,
       dayKey: '2026-12-19',
       shopOpen: true,
       placedFurnitureCount: 0,
       residentState: sora,
     });
-    expect(day2.nodeId).not.toBe(first.nodeId);
+    expect(day2!.nodeId).not.toBe(first!.nodeId);
 
     // 3일 후(2026-12-20)에는 다시 선택 허용
     const day3 = await provider.getDialogue('sora', {
       playerName: '말랑이',
       timeOfDay: 'day',
+      hour: 14,
       dayKey: '2026-12-20',
       shopOpen: true,
       placedFurnitureCount: 0,
       residentState: sora,
     });
-    expect(day3.nodeId).toBe(first.nodeId);
+    expect(day3!.nodeId).toBe(first!.nodeId);
   });
 
   it('A* 길찾기가 장애물을 피해 경로를 찾는다', () => {

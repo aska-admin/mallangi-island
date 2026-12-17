@@ -1,13 +1,44 @@
 import itemsData from '../../data/items.json';
+import type { DialogueContext } from '../dialogue/provider';
 import { createInitialSaveData } from '../save/migrate';
 import { saveManager } from '../save/saveManager';
+import { getFishById, rollFish } from '../systems/fishing';
 import { canPlaceFurniture } from '../systems/furniture';
-import { calculateSellPrice, generateDailyShopStock, getFurnitureById, isShopOpen } from '../systems/shop';
-import { getFishById } from '../systems/fishing';
+import {
+  calculateSellPrice,
+  generateDailyShopStock,
+  getFurnitureById,
+  isShopOpen,
+  pickGiftFurniture,
+} from '../systems/shop';
 import { getCurrentGameClock } from '../systems/time';
-import type { MemoryEvent, PlacedFurniture, ResidentState, SaveData, SceneId } from './types';
+import type {
+  DialogueEffect,
+  DuelResultType,
+  FishingDuelState,
+  MemoryEvent,
+  PlacedFurniture,
+  ResidentState,
+  SaveData,
+  SceneId,
+} from './types';
 
 type Listener = (state: SaveData) => void;
+
+const VALID_MEMORY_TYPES = new Set<MemoryEvent['type']>([
+  'caught_fish',
+  'sold',
+  'placed_furniture',
+  'gift',
+  'talk',
+  'duel',
+  'visit',
+]);
+
+function normalizeGiveItemId(rawId: string): string {
+  if (rawId === 'mong_painting') return 'furn_mong_painting';
+  return rawId;
+}
 
 class GameStore {
   private state: SaveData = createInitialSaveData();
@@ -55,10 +86,15 @@ class GameStore {
         day: clock.dayKey,
         stock: generateDailyShopStock(clock.dayKey),
       };
-      // 하루 단위 이벤트 플래그 초기화
+      // 하루 단위 플래그 전부 초기화 (KST 05:00 기준)
       for (const r of this.state.residents) {
+        r.dailyFlags = {};
         delete r.flags['sora_duel_today'];
         delete r.flags['doto_bestie_bonus_today'];
+      }
+      // [v1 임시 규칙 5-2] 날이 바뀌면 진행 중이던 낚시 대결 자동 취소 (대사 없음)
+      if (this.state.duel && this.state.duel.dayKey !== clock.dayKey) {
+        this.state.duel = null;
       }
       if (emitSave) this.emit(false);
     }
@@ -71,6 +107,10 @@ class GameStore {
     if (persist) {
       this.emit(false);
     }
+  }
+
+  getInventoryFreeSlots(): number {
+    return Math.max(0, itemsData.maxInventorySlots - this.state.inventory.length);
   }
 
   addItem(itemId: string, count = 1): boolean {
@@ -115,7 +155,12 @@ class GameStore {
     return true;
   }
 
-  sellFish(fishId: string): { ok: boolean; earned: number } {
+  sellFish(fishId: string): {
+    ok: boolean;
+    earned: number;
+    fishName?: string;
+    isRare?: boolean;
+  } {
     const fish = getFishById(fishId);
     if (!fish) return { ok: false, earned: 0 };
     const slot = this.state.inventory.find((i) => i.itemId === fishId);
@@ -127,16 +172,17 @@ class GameStore {
     this.state.player.coins += earned;
 
     const clock = getCurrentGameClock();
+    const isRare = fish.rarity === 'rare';
     this.pushMemory('doto', {
       day: clock.dayKey,
       type: 'sold',
-      detail: fish.name,
+      detail: isRare ? `${fish.name}:rare` : fish.name,
     });
     this.emit(false);
-    return { ok: true, earned };
+    return { ok: true, earned, fishName: fish.name, isRare };
   }
 
-  buyFurniture(itemId: string): { ok: boolean; reason?: string } {
+  buyFurniture(itemId: string): { ok: boolean; reason?: string; furnitureName?: string } {
     const clock = getCurrentGameClock();
     if (!isShopOpen(clock.hour)) {
       return { ok: false, reason: '영업시간(07:00~22:00)이 아니에요.' };
@@ -156,7 +202,7 @@ class GameStore {
     }
     this.state.player.coins -= def.price;
     this.addItem(itemId, 1);
-    return { ok: true };
+    return { ok: true, furnitureName: def.name };
   }
 
   placeFurniture(itemId: string, x: number, y: number, rot: 0 | 1 | 2 | 3): boolean {
@@ -212,48 +258,229 @@ class GameStore {
         recentDialogues: [],
         memory: [],
         flags: {},
+        dailyFlags: {},
       };
       this.state.residents.push(found);
+    }
+    if (!found.dailyFlags) {
+      found.dailyFlags = {};
     }
     return found;
   }
 
-  recordTalk(residentId: string, nodeId: string): void {
+  getWorldFlags(): Record<string, boolean> {
+    const merged: Record<string, boolean> = {};
+    for (const r of this.state.residents) {
+      Object.assign(merged, r.flags);
+    }
+    return merged;
+  }
+
+  getWorldDailyFlags(): Record<string, boolean> {
+    const merged: Record<string, boolean> = {};
+    for (const r of this.state.residents) {
+      Object.assign(merged, r.dailyFlags ?? {});
+    }
+    return merged;
+  }
+
+  getPlacedFurnitureNames(): string[] {
+    return this.state.house.furniture
+      .map((f) => getFurnitureById(f.itemId)?.name)
+      .filter((name): name is string => Boolean(name));
+  }
+
+  buildDialogueContext(
+    residentId: string,
+    overrides: Partial<DialogueContext> = {}
+  ): DialogueContext {
+    const clock = getCurrentGameClock();
+    const rState = this.getResidentState(residentId);
+    return {
+      playerName: this.state.player.name,
+      timeOfDay: clock.timeOfDay,
+      hour: clock.hour,
+      dayKey: clock.dayKey,
+      shopOpen: isShopOpen(clock.hour),
+      placedFurnitureCount: this.state.house.furniture.length,
+      placedFurnitureNames: this.getPlacedFurnitureNames(),
+      inventoryFreeSlots: this.getInventoryFreeSlots(),
+      worldFlags: this.getWorldFlags(),
+      worldDailyFlags: this.getWorldDailyFlags(),
+      giftFurnitureResolver: (rid: string) => {
+        const picked = pickGiftFurniture(rid, this.state.inventory, this.state.house.furniture);
+        return picked ? { itemId: picked.id, name: picked.name } : null;
+      },
+      residentState: rState,
+      ...overrides,
+    };
+  }
+
+  recordTalk(residentId: string, nodeId: string, grantDailyBonus = true): void {
     const r = this.getResidentState(residentId);
     const clock = getCurrentGameClock();
-    if (r.lastTalkedDay !== clock.dayKey) {
+    if (grantDailyBonus && r.lastTalkedDay !== clock.dayKey) {
       r.friendship = Math.min(100, r.friendship + 3);
       r.lastTalkedDay = clock.dayKey;
     }
     r.recentDialogues = [
       ...r.recentDialogues.filter((d) => d.id !== nodeId),
       { id: nodeId, day: clock.dayKey },
-    ].slice(-20);
+    ].slice(-40);
     this.emit(false);
   }
 
   applyDialogueEffect(
     residentId: string,
-    effect: {
-      friendship?: number;
-      coins?: number;
-      flag?: string;
-      giveItem?: string;
-    }
-  ): void {
+    effect: DialogueEffect
+  ): {
+    givenItemName?: string;
+    startedDuel?: boolean;
+    startedHouseVisit?: boolean;
+  } {
     const r = this.getResidentState(residentId);
+    const clock = getCurrentGameClock();
+    const result: {
+      givenItemName?: string;
+      startedDuel?: boolean;
+      startedHouseVisit?: boolean;
+    } = {};
+
     if (effect.friendship) {
       r.friendship = Math.max(0, Math.min(100, r.friendship + effect.friendship));
     }
     if (effect.coins) {
       this.state.player.coins += effect.coins;
     }
-    if (effect.flag) {
-      r.flags[effect.flag] = true;
+    const flagName = effect.setFlag ?? effect.flag;
+    if (flagName) {
+      r.flags[flagName] = true;
+    }
+    if (effect.setDailyFlag) {
+      r.dailyFlags[effect.setDailyFlag] = true;
+    }
+    if (effect.memory) {
+      const [rawType, ...rest] = effect.memory.split(':');
+      const memType = VALID_MEMORY_TYPES.has(rawType as MemoryEvent['type'])
+        ? (rawType as MemoryEvent['type'])
+        : 'talk';
+      const detail = rest.join(':') || rawType;
+      // 주민 간 소문·반응(doto_e05 duel:win 등)을 위해 모든 주민 기억에 반영
+      this.pushMemoryToAll({
+        day: clock.dayKey,
+        type: memType,
+        detail,
+      });
     }
     if (effect.giveItem) {
-      this.addItem(effect.giveItem, 1);
+      let itemId = effect.giveItem;
+      if (itemId === '$giftFurniture') {
+        itemId = pickGiftFurniture(residentId, this.state.inventory, this.state.house.furniture).id;
+      } else {
+        itemId = normalizeGiveItemId(itemId);
+      }
+      const added = this.addItem(itemId, 1);
+      if (added) {
+        result.givenItemName = getFurnitureById(itemId)?.name ?? itemId;
+      }
     }
+    if (effect.startDuel) {
+      const loc = clock.timeOfDay === 'evening' ? 'river' : 'sea';
+      this.startFishingDuel(loc);
+      result.startedDuel = true;
+    }
+    if (effect.startHouseVisit) {
+      const mong = this.getResidentState('mong');
+      mong.flags['mong_visiting'] = true;
+      result.startedHouseVisit = true;
+    }
+    this.emit(false);
+    return result;
+  }
+
+  // [v1 임시 규칙] M8 대사 원고 5-2 제안안 임시 적용 — 선우님 확인 후 조정 가능
+  startFishingDuel(location: 'river' | 'sea', rng: () => number = Math.random): FishingDuelState {
+    const clock = getCurrentGameClock();
+    const soraRoll = rollFish(location, clock.timeOfDay, rng);
+    const duel: FishingDuelState = {
+      dayKey: clock.dayKey,
+      attempts: 0,
+      maxAttempts: 3,
+      bestFishName: '',
+      bestPrice: 0,
+      soraFishName: soraRoll.fish.name,
+      soraPrice: soraRoll.fish.price,
+    };
+    this.state.duel = duel;
+    this.emit(false);
+    return duel;
+  }
+
+  getActiveDuel(): FishingDuelState | null {
+    return this.state.duel ?? null;
+  }
+
+  recordDuelAttempt(caughtFish?: { name: string; price: number } | null):
+    | { finished: false; attempts: number; maxAttempts: number }
+    | {
+        finished: true;
+        result: DuelResultType;
+        playerFishName: string;
+        soraFishName: string;
+        playerPrice: number;
+        soraPrice: number;
+      }
+    | null {
+    const duel = this.state.duel;
+    if (!duel) return null;
+
+    duel.attempts += 1;
+    if (caughtFish && caughtFish.price > duel.bestPrice) {
+      duel.bestPrice = caughtFish.price;
+      duel.bestFishName = caughtFish.name;
+    }
+
+    if (duel.attempts >= duel.maxAttempts) {
+      const result: DuelResultType =
+        duel.bestPrice > duel.soraPrice
+          ? 'win'
+          : duel.bestPrice < duel.soraPrice
+          ? 'lose'
+          : 'draw';
+      const summary = {
+        finished: true as const,
+        result,
+        playerFishName: duel.bestFishName || '빈 손',
+        soraFishName: duel.soraFishName,
+        playerPrice: duel.bestPrice,
+        soraPrice: duel.soraPrice,
+      };
+      this.state.duel = null;
+      this.emit(false);
+      return summary;
+    }
+
+    this.emit(false);
+    return {
+      finished: false,
+      attempts: duel.attempts,
+      maxAttempts: duel.maxAttempts,
+    };
+  }
+
+  isMongVisiting(): boolean {
+    return Boolean(this.getResidentState('mong').flags['mong_visiting']);
+  }
+
+  finishHouseVisit(): void {
+    const mong = this.getResidentState('mong');
+    delete mong.flags['mong_visiting'];
+    this.emit(false);
+  }
+
+  setResidentFriendship(residentId: string, friendship: number): void {
+    const r = this.getResidentState(residentId);
+    r.friendship = Math.max(0, Math.min(100, friendship));
     this.emit(false);
   }
 

@@ -2,9 +2,19 @@ export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
 
 export type SceneId = 'island' | 'house';
 
+export type DialogueTrigger =
+  | 'talk'
+  | 'afterSell'
+  | 'afterBuy'
+  | 'enterHouse'
+  | 'duelResult'
+  | 'signClosed';
+
+export type DuelResultType = 'win' | 'lose' | 'draw';
+
 export interface MemoryEvent {
   day: string;
-  type: 'caught_fish' | 'sold' | 'placed_furniture' | 'gift' | 'talk';
+  type: 'caught_fish' | 'sold' | 'placed_furniture' | 'gift' | 'talk' | 'duel' | 'visit';
   detail: string;
 }
 
@@ -16,6 +26,7 @@ export interface ResidentState {
   recentDialogues: { id: string; day: string }[];
   memory: MemoryEvent[];
   flags: Record<string, boolean>;
+  dailyFlags: Record<string, boolean>;
 }
 
 export interface InventoryItem {
@@ -28,6 +39,17 @@ export interface PlacedFurniture {
   x: number;
   y: number;
   rot: 0 | 1 | 2 | 3;
+}
+
+// [v1 임시 규칙] M8 대사 원고 5-2 제안안 임시 적용 — 선우님 확인 후 조정 가능
+export interface FishingDuelState {
+  dayKey: string;
+  attempts: number;
+  maxAttempts: number;
+  bestFishName: string;
+  bestPrice: number;
+  soraFishName: string;
+  soraPrice: number;
 }
 
 export interface SaveData {
@@ -51,6 +73,7 @@ export interface SaveData {
     day: string;
     stock: string[];
   };
+  duel?: FishingDuelState | null;
   log: {
     fishCaught: Record<string, number>;
     firstPlayedDay: string;
@@ -93,15 +116,23 @@ export interface ResidentDef {
   schedule: Record<TimeOfDay, { x: number; y: number; label: string }>;
 }
 
+export interface DialogueEffect {
+  friendship?: number;
+  coins?: number;
+  flag?: string;
+  setFlag?: string;
+  setDailyFlag?: string;
+  giveItem?: string;
+  openShop?: boolean;
+  startDuel?: boolean;
+  startHouseVisit?: boolean;
+  memory?: string;
+}
+
 export interface DialogueChoice {
   text: string;
-  effect: {
-    friendship?: number;
-    coins?: number;
-    flag?: string;
-    giveItem?: string;
-    openShop?: boolean;
-  };
+  effect?: DialogueEffect;
+  reply?: string;
 }
 
 export interface DialogueCondition {
@@ -111,14 +142,25 @@ export interface DialogueCondition {
   memory?: string;
   flag?: string;
   notFlag?: string;
+  dailyFlag?: string;
+  notDailyFlag?: string;
+  hour?: [number, number];
+  furnitureCountMin?: number;
   minPlacedFurniture?: number;
+  trigger?: DialogueTrigger;
+  inventoryFree?: number;
+  duelResult?: DuelResultType;
+  followOf?: string;
   shopOpen?: boolean;
 }
 
 export interface DialogueNode {
   id: string;
+  cat?: 'daily' | 'time' | 'friendship' | 'event' | 'sign';
   when: DialogueCondition;
   priority: number;
   lines: string[];
   choices?: DialogueChoice[];
+  effect?: DialogueEffect;
+  variants?: Record<string, string>;
 }

@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
 import islandMap from '../../data/map/island.json';
+import type { DialogueResponse } from '../dialogue/provider';
 import { RuleDialogueProvider } from '../dialogue/ruleProvider';
 import { gameStore } from '../store/gameStore';
-import type { ResidentDef, TimeOfDay } from '../store/types';
+import type { DuelResultType, ResidentDef, TimeOfDay } from '../store/types';
 import { soundEngine } from '../systems/audio';
 import { rollFish } from '../systems/fishing';
 import { findPathAStar, getAllResidentDefs, type GridPoint } from '../systems/schedule';
-import { isShopOpen } from '../systems/shop';
 import { getCurrentGameClock, getTimeTintColor } from '../systems/time';
 import { VirtualJoystick } from '../ui/joystick';
 import { uiOverlay } from '../ui/overlay';
@@ -351,8 +351,46 @@ export class IslandScene extends Phaser.Scene {
   private updateResidents(delta: number, tod: TimeOfDay): void {
     const pgx = Math.floor(this.player.x / TILE);
     const pgy = Math.floor(this.player.y / TILE);
+    const mongVisiting = gameStore.isMongVisiting();
 
     for (const r of this.residents) {
+      const isFollowingPlayer = r.def.id === 'mong' && mongVisiting;
+
+      if (isFollowingPlayer) {
+        const distToPlayer = Math.hypot(pgx - r.gridX, pgy - r.gridY);
+        const lastWp = r.path[r.path.length - 1];
+        if (
+          distToPlayer > 2.2 &&
+          (!lastWp || Math.hypot(lastWp.x - pgx, lastWp.y - pgy) > 2)
+        ) {
+          r.path = findPathAStar(
+            { x: r.gridX, y: r.gridY },
+            { x: pgx, y: pgy },
+            MAP_W,
+            MAP_H,
+            (x, y) => this.isBlocked(x, y)
+          );
+        }
+        if (distToPlayer <= 1.8) {
+          r.path = [];
+          r.sprite.setFlipX(this.player.x < r.sprite.x);
+        } else {
+          r.nextMoveAt -= delta;
+          if (r.nextMoveAt <= 0 && r.path.length > 0) {
+            const next = r.path.shift()!;
+            r.gridX = next.x;
+            r.gridY = next.y;
+            r.nextMoveAt = 220;
+          }
+        }
+        const targetPx = r.gridX * TILE + TILE / 2;
+        const targetPy = r.gridY * TILE + TILE / 2;
+        r.sprite.x = Phaser.Math.Linear(r.sprite.x, targetPx, 0.16);
+        r.sprite.y = Phaser.Math.Linear(r.sprite.y, targetPy, 0.16);
+        r.label.setPosition(r.sprite.x, r.sprite.y - 12);
+        continue;
+      }
+
       if (r.lastScheduleTod !== tod) {
         r.lastScheduleTod = tod;
         const goal = r.def.schedule[tod];
@@ -412,7 +450,20 @@ export class IslandScene extends Phaser.Scene {
     | { kind: 'door'; name: string }
     | { kind: 'water'; x: number; y: number; waterKind: 'river' | 'sea' }
     | null {
-    // 1. 주민 (26px 이내)
+    const pgx = Math.floor(this.player.x / TILE);
+    const pgy = Math.floor(this.player.y / TILE);
+
+    // 0. 문/가게 바로 앞 타일에 서 있으면 주민(따라오는 몽이·가게 앞 도토)보다 출입 우선
+    for (const obj of this.objects) {
+      if (obj.type === 'door' || obj.type === 'shop') {
+        const d = Math.hypot(pgx - obj.x, pgy - obj.y);
+        if (d <= 0.6) {
+          return { kind: 'door', name: obj.name };
+        }
+      }
+    }
+
+    // 1. 주민 (28px 이내)
     let bestResident: ResidentActor | null = null;
     let bestDist = 28;
     for (const r of this.residents) {
@@ -424,9 +475,7 @@ export class IslandScene extends Phaser.Scene {
     }
     if (bestResident) return { kind: 'resident', actor: bestResident };
 
-    // 2. 문 / 가게
-    const pgx = Math.floor(this.player.x / TILE);
-    const pgy = Math.floor(this.player.y / TILE);
+    // 2. 문 / 가게 (인접 1.6칸 이내)
     for (const obj of this.objects) {
       if (obj.type === 'door' || obj.type === 'shop') {
         const d = Math.hypot(pgx - obj.x, pgy - obj.y);
@@ -495,37 +544,86 @@ export class IslandScene extends Phaser.Scene {
         gameStore.updatePlayerPosition(3, 4, 'house', true);
         this.scene.start('HouseScene');
       } else if (target.name === 'doto_shop_door') {
-        uiOverlay.openShopModal();
+        this.openDotoShop();
       }
     } else if (target.kind === 'water') {
       this.startFishing(target.x, target.y, target.waterKind);
     }
   }
 
-  private async talkToResident(actor: ResidentActor): Promise<void> {
-    const clock = getCurrentGameClock();
-    const state = gameStore.getState();
-    const rState = gameStore.getResidentState(actor.def.id);
-
-    const res = await this.dialogueProvider.getDialogue(actor.def.id, {
-      playerName: state.player.name,
-      timeOfDay: clock.timeOfDay,
-      dayKey: clock.dayKey,
-      shopOpen: isShopOpen(clock.hour),
-      placedFurnitureCount: state.house.furniture.length,
-      residentState: rState,
+  private openDotoShop(): void {
+    uiOverlay.openShopModal({
+      onClosedShop: () => {
+        void this.triggerSpecialDialogue('doto', '도토네 가게 팻말', {
+          trigger: 'signClosed',
+        });
+      },
+      onAfterSell: (fishName) => {
+        void this.triggerSpecialDialogue('doto', '도토', {
+          trigger: 'afterSell',
+          fishName,
+        });
+      },
+      onAfterBuy: (furnitureName) => {
+        void this.triggerSpecialDialogue('doto', '도토', {
+          trigger: 'afterBuy',
+          furnitureName,
+        });
+      },
     });
+  }
 
-    gameStore.recordTalk(actor.def.id, res.nodeId);
+  private async triggerSpecialDialogue(
+    residentId: string,
+    speaker: string,
+    overrides: Parameters<typeof gameStore.buildDialogueContext>[1]
+  ): Promise<void> {
+    const ctx = gameStore.buildDialogueContext(residentId, overrides);
+    const res = await this.dialogueProvider.getDialogue(residentId, ctx);
+    if (!res) return;
+    this.presentDialogue(residentId, speaker, res, { grantDailyBonus: false });
+  }
 
-    uiOverlay.showDialogue(actor.def.name, res.lines, res.choices, (choice) => {
+  private async talkToResident(actor: ResidentActor): Promise<void> {
+    const ctx = gameStore.buildDialogueContext(actor.def.id);
+    const res = await this.dialogueProvider.getDialogue(actor.def.id, ctx);
+    if (!res) return;
+    this.presentDialogue(actor.def.id, actor.def.name, res, { grantDailyBonus: true });
+  }
+
+  private presentDialogue(
+    residentId: string,
+    speaker: string,
+    res: DialogueResponse,
+    opts?: { grantDailyBonus?: boolean }
+  ): void {
+    if (res.effect) {
+      const nodeRes = gameStore.applyDialogueEffect(residentId, res.effect);
+      if (nodeRes.givenItemName) {
+        uiOverlay.showToast(`🎁 ${nodeRes.givenItemName} 선물을 가방에 넣었어요!`);
+      }
+    }
+
+    if (res.cat !== 'sign') {
+      gameStore.recordTalk(residentId, res.nodeId, opts?.grantDailyBonus ?? true);
+    }
+
+    uiOverlay.showDialogue(speaker, res.lines, res.choices, (choice) => {
       if (choice?.effect) {
-        gameStore.applyDialogueEffect(actor.def.id, choice.effect);
-        if (choice.effect.giveItem) {
-          uiOverlay.showToast('선물을 가방에 넣었어요!');
+        const applied = gameStore.applyDialogueEffect(residentId, choice.effect);
+        if (applied.givenItemName) {
+          uiOverlay.showToast(`🎁 ${applied.givenItemName} 선물을 가방에 넣었어요!`);
+        }
+        if (applied.startedDuel) {
+          uiOverlay.showToast('🎣 소라와 낚시 대결 시작! (0/3)');
+          uiOverlay.renderHud();
+        }
+        if (applied.startedHouseVisit) {
+          uiOverlay.showToast('🐑 몽이가 따라오고 있어요! 집 문으로 들어가 보세요.');
+          uiOverlay.renderHud();
         }
         if (choice.effect.openShop) {
-          uiOverlay.openShopModal();
+          this.openDotoShop();
         }
       }
     });
@@ -579,7 +677,7 @@ export class IslandScene extends Phaser.Scene {
 
       const missTimer = this.time.delayedCall(800, () => {
         if (this.fishingState === 'real_bite') {
-          this.endFishing('앗, 놓쳐버렸다…');
+          this.finishFishingAttempt('앗, 놓쳐버렸다…', null);
         }
       });
       this.fishingTimers.push(missTimer);
@@ -594,14 +692,54 @@ export class IslandScene extends Phaser.Scene {
       const added = gameStore.recordFishCaught(caught.fish.id, caught.fish.name, caught.fish.rarity);
       if (added) {
         soundEngine.playSuccess();
+        const duelStep = gameStore.recordDuelAttempt({
+          name: caught.fish.name,
+          price: caught.fish.price,
+        });
         this.endFishing(`🐟 ${caught.fish.name} (${caught.sizeCm}cm) 낚았다!`);
-        uiOverlay.showFishCard(caught.fish, caught.sizeCm);
+        uiOverlay.showFishCard(caught.fish, caught.sizeCm, () => {
+          if (duelStep && duelStep.finished) {
+            void this.showDuelResultDialogue(
+              duelStep.result,
+              duelStep.playerFishName,
+              duelStep.soraFishName
+            );
+          }
+        });
       } else {
-        this.endFishing('가방이 가득 차서 놓아주었어요…');
+        this.finishFishingAttempt('가방이 가득 차서 놓아주었어요…', null);
       }
     } else {
-      this.endFishing('너무 빨리 당겨서 물고기가 도망갔어요!');
+      this.finishFishingAttempt('너무 빨리 당겨서 물고기가 도망갔어요!', null);
     }
+  }
+
+  private finishFishingAttempt(
+    message: string,
+    caughtFish: { name: string; price: number } | null
+  ): void {
+    const duelStep = gameStore.recordDuelAttempt(caughtFish);
+    this.endFishing(message);
+    if (duelStep && duelStep.finished) {
+      void this.showDuelResultDialogue(
+        duelStep.result,
+        duelStep.playerFishName,
+        duelStep.soraFishName
+      );
+    }
+  }
+
+  private async showDuelResultDialogue(
+    result: DuelResultType,
+    fishName: string,
+    soraFishName: string
+  ): Promise<void> {
+    await this.triggerSpecialDialogue('sora', '소라', {
+      trigger: 'duelResult',
+      duelResult: result,
+      fishName,
+      soraFishName,
+    });
   }
 
   private endFishing(message: string): void {
@@ -613,6 +751,7 @@ export class IslandScene extends Phaser.Scene {
     this.biteLabel?.destroy();
     this.biteLabel = undefined;
     uiOverlay.showToast(message);
+    uiOverlay.renderHud();
   }
 
   private clearFishingTimers(): void {

@@ -17,6 +17,15 @@
   - P0-4: `git ls-files`, `vitest run`, `tsc && vite build`, 주민별 대사 개수, `wrangler dev` 로컬 curl 로그(열쇠 가림), 4장 확인 항목 답변 제출
   - P1 로컬 가능분: `#key=` 해시 수신 + `history.replaceState` 즉시 제거(P1-3), 가게 일일 진열 05:00 갱신(P1-4), `migrate`·3일 대사 반복 금지·Worker 409/413/429 테스트 보강(P1-2), `DialogueProvider` 확인(P1-5), `PROMPTS.md`·`CREDITS.md` 보강(P1-7)
 
+### 3단계 · M8 정식 대사 120항목 반영 및 이벤트 3개 연결 (2026-12-17)
+- 지시 task: `ai-control-center/tasks/20261217_말랑이섬_M8반영.md`
+- 근거 원고: `ai-control-center/reports/20261217_말랑이섬_M8대사원고_Claude.md`
+- 내용:
+  - 주민별 40항목(도토 40+팻말 2, 소라 40, 몽이 40 = 본편 120항목, 총 122노드)을 `data/dialogue/*.json`으로 반영 및 `JSON.parse` 기계검사(중복 0, 조사 오류 0)
+  - 새 조건 키(`notFlag`, `dailyFlag`/`notDailyFlag`, `hour`, `furnitureCountMin`, `trigger`, `inventoryFree`, `duelResult`, `followOf`), `effect` 키(`setFlag`, `setDailyFlag`, `giveItem`, `startDuel`, `startHouseVisit`, `memory`), 한국어 조사 토큰(`{player:은/이/랑}`), 3일 반복 금지 + 가장 오래된 항목 안전장치, `$variants` 가구 감상 엔진 반영
+  - 이벤트 3개(도토 첫 판매 축하, 소라 낚시 대결 v1 임시 규칙, 몽이 집 구경) 및 단짝 선물 가구 v1 임시 밸런스 연결
+  - 단위 테스트 28/28 통과, 실브라우저 캡쳐 8장 + 콘솔 오류 0건 로그(결함 캡쳐 1건 `errors/` 분리)
+
 ---
 
 ## 2. 최종 통합 재현 프롬프트 (실제 결과 기준)

@@ -1,0 +1,70 @@
+{
+  "timestampKst": "2026-12-17 16:56 KST",
+  "viewport": "960x540",
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0,
+  "failedRequestCount": 0,
+  "sessions": [
+    {
+      "query": "?debug=1&share=<snapshot>",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "steps": [
+        "talk: 소라 -> 낮엔 고등어 시간이지롱!"
+      ]
+    },
+    {
+      "query": "?debug=1&share=<snapshot>",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "steps": [
+        "first_sale line1: 앗! 손님, 방금 그게… 이 섬 가게의 첫 거래예요!",
+        "first_sale choices visible: 고마워! 앞으로 자주 올게",
+        "first_sale reply: 그럼 도토 가게는 매일 아침 깨끗하게 열어 둘게요, 손님!"
+      ]
+    },
+    {
+      "query": "?debug=1&share=<snapshot>",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "steps": [
+        "duel offer: 저기요! 낚시 좀 해요? 그럼 저랑 대결해요지롱!",
+        "duel hud: 🎣 대결 중 0/3"
+      ]
+    },
+    {
+      "query": "?share=<snapshot>",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "steps": [
+        "duel before 3rd cast: 🎣 대결 중 2/3",
+        "duel result dialogue: 뭐야, 은어?! 내 전갱이보다 비싸잖아…"
+      ]
+    },
+    {
+      "query": "?debug=1&share=<snapshot>",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "steps": [
+        "mong offer: …구경 가도 될 것 같아요…?"
+      ]
+    },
+    {
+      "query": "?share=<snapshot>",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "steps": [
+        "mong house e03: 와… 남의 집 냄새…",
+        "mong house e04 ($variants): 별 무늬 러그… 바닥에 밤하늘이 있는 것 같아… 제일 좋아…",
+        "mong house e04 line2: 조개 램프… 소라가 보면 엄청 부러워할 것 같아…",
+        "mong house e05: 음… 이 집은… 주인을 닮은 것 같아요…"
+      ]
+    }
+  ]
+}

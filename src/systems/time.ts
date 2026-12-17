@@ -16,6 +16,7 @@ export interface KstClock {
 let debugFastForward = false;
 let debugStartRealMs = 0;
 let debugBaseDateMs = 0;
+let debugHourOverride: number | null = null;
 
 export function isDebugUrl(): boolean {
   if (typeof window === 'undefined') return false;
@@ -25,6 +26,7 @@ export function isDebugUrl(): boolean {
 export function setDebugFastForward(enabled: boolean, baseDate: Date = new Date()): void {
   debugFastForward = enabled;
   if (enabled) {
+    debugHourOverride = null;
     debugStartRealMs = Date.now();
     debugBaseDateMs = baseDate.getTime();
   }
@@ -32,6 +34,19 @@ export function setDebugFastForward(enabled: boolean, baseDate: Date = new Date(
 
 export function isDebugFastForward(): boolean {
   return debugFastForward;
+}
+
+export function setDebugHourOverride(hour: number | null): void {
+  if (hour === null) {
+    debugHourOverride = null;
+    return;
+  }
+  debugFastForward = false;
+  debugHourOverride = ((Math.floor(hour) % 24) + 24) % 24;
+}
+
+export function getDebugHourOverride(): number | null {
+  return debugHourOverride;
 }
 
 export function getTimeOfDayFromHour(hour: number): TimeOfDay {
@@ -112,6 +127,20 @@ export function getKstClockFromDate(date: Date): KstClock {
 }
 
 export function getCurrentGameClock(nowMs: number = Date.now()): KstClock {
+  if (debugHourOverride !== null) {
+    const base = getKstClockFromDate(new Date(nowMs));
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const h = debugHourOverride;
+    return {
+      ...base,
+      hour: h,
+      minute: 0,
+      second: 0,
+      timeOfDay: getTimeOfDayFromHour(h),
+      formattedTime: `${pad(h)}:00`,
+    };
+  }
+
   if (!debugFastForward) return getKstClockFromDate(new Date(nowMs));
 
   // 1분에 하루(1440분) 지나감 -> 1초에 24분(실제 시간 대비 1440배속)

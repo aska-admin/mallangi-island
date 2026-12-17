@@ -1,89 +1,645 @@
 [
   {
-    "id": "mong_furniture_5_event",
-    "when": { "minPlacedFurniture": 5, "notFlag": "mong_house_visit_done" },
-    "priority": 100,
+    "id": "mong_d01",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
     "lines": [
-      "음… {player}, 네 집에 가구가 벌써 다섯 개나 놓였다고 들었어…",
-      "아까 몰래 구경했는데, 정말 포근하고 예쁜 방인 것 같아… 고마워서 내가 그린 그림을 선물할게."
+      "음… 안녕하세요…",
+      "처음 보는 얼굴인 것 같아요…"
+    ]
+  },
+  {
+    "id": "mong_d02",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "저는 몽이예요…",
+      "그림 그리는 걸 좋아하는 것 같아요… 아마도…"
+    ]
+  },
+  {
+    "id": "mong_d03",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "음… 저 구름, 양 모양인 것 같아요…",
+      "저를 닮았나…"
+    ]
+  },
+  {
+    "id": "mong_d04",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "나무 밑은 그늘이 시원해서…",
+      "생각이 잘 나는 것 같아요…"
+    ]
+  },
+  {
+    "id": "mong_d05",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "음… 방금 무슨 말 하려고 했는데…",
+      "까먹은 것 같아요… 괜찮아요, 다시 생각날 거예요…"
+    ]
+  },
+  {
+    "id": "mong_d06",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "가구도 그림처럼…",
+      "어디 놓느냐에 따라 표정이 바뀌는 것 같아요…"
+    ]
+  },
+  {
+    "id": "mong_d07",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "음… 소라는 말이 빨라서…",
+      "반쯤만 알아듣는 것 같아요… 그래도 재밌어요…"
+    ]
+  },
+  {
+    "id": "mong_d08",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "{player}… 왔구나…",
+      "음… 오늘은 기분이 연두색인 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_d09",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "어젯밤 꿈에 물고기가 하늘을 날았어…",
+      "그림으로 그려 볼까 봐… 날개는 몇 개였더라…"
+    ]
+  },
+  {
+    "id": "mong_d10",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "음… {player} 목소리 들으면",
+      "잠이 조금 덜 오는 것 같아… 신기해…"
+    ]
+  },
+  {
+    "id": "mong_d11",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "도토는 줄 맞추는 걸 좋아하고…",
+      "나는 삐뚤삐뚤한 게 좋은 것 같아… 둘 다 괜찮은 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_d12",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "그림 그리다 잠들면…",
+      "붓이 볼에 붙어 있어… 그래서 가끔 내 털이 얼룩덜룩해…"
+    ]
+  },
+  {
+    "id": "mong_d13",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "{player:은} 무슨 색을 좋아해?",
+      "…음, 나는 밤 색이 좋은 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_d14",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "가끔은…",
+      "아무것도 안 하는 게 제일 바쁜 일인 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_d15",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "{player}별… 왔네…",
+      "음, 오늘 섬에서 제일 반짝이는 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_d16",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "{player}별 그림을 그리고 있어…",
+      "아직 안 보여 줄 거야… 부끄러운 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_d17",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "음… 너랑 있으면…",
+      "낮잠 안 자도 괜찮은 것 같아… 진짜야…"
+    ]
+  },
+  {
+    "id": "mong_d18",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "{player}별이 섬에 오고 나서…",
+      "섬이 한 칸 더 넓어진 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_d19",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "있잖아… 별 하나에 몰래 네 이름을 붙였어…",
+      "어느 별인지는… 비밀인 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_d20",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "음… 오늘은 그냥 같이 하늘 보자…",
+      "말 안 해도 좋은 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_t01",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "day"
+      ],
+      "hour": [
+        11,
+        11
+      ],
+      "friendshipMax": 19
+    },
+    "priority": 5,
+    "lines": [
+      "음… 방금 일어났어요…",
+      "저한테는 지금이 아침인 것 같아요…"
+    ]
+  },
+  {
+    "id": "mong_t02",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "day"
+      ],
+      "hour": [
+        11,
+        11
+      ],
+      "friendshipMin": 20
+    },
+    "priority": 5,
+    "lines": [
+      "하암… {player}… 아침 먹었어?",
+      "나는 아침이 곧 점심인 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_t03",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "day"
+      ],
+      "friendshipMax": 19
+    },
+    "priority": 5,
+    "lines": [
+      "음… 낮엔 해가 너무 밝아서…",
+      "눈을 반만 뜨게 되는 것 같아요…"
+    ]
+  },
+  {
+    "id": "mong_t04",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "day"
+      ],
+      "friendshipMin": 20
+    },
+    "priority": 5,
+    "lines": [
+      "광장 나무 밑은… 낮잠 자기 딱 좋은 것 같아…",
+      "{player}도 잠깐 누워 볼래…?"
+    ]
+  },
+  {
+    "id": "mong_t05",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "evening"
+      ],
+      "friendshipMax": 19
+    },
+    "priority": 5,
+    "lines": [
+      "노을이… 물감 쏟은 것 같아요…",
+      "예쁜 것 같아요…"
+    ]
+  },
+  {
+    "id": "mong_t06",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "evening"
+      ],
+      "friendshipMin": 20
+    },
+    "priority": 5,
+    "lines": [
+      "음… 저녁 하늘 분홍색…",
+      "이 색 그대로 그림에 담고 싶은 것 같아… 기억해 둬야지…"
+    ]
+  },
+  {
+    "id": "mong_t07",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "night"
+      ],
+      "friendshipMax": 19
+    },
+    "priority": 5,
+    "lines": [
+      "밤하늘 보러 나왔어요…",
+      "별이 많아서… 세다가 잠들 것 같아요…"
+    ]
+  },
+  {
+    "id": "mong_t08",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "night"
+      ],
+      "friendshipMin": 20
+    },
+    "priority": 5,
+    "lines": [
+      "{player}… 저 별 세 개를 이으면…",
+      "물고기 모양인 것 같아… 보여…?"
+    ]
+  },
+  {
+    "id": "mong_f01",
+    "cat": "friendship",
+    "when": {
+      "friendshipMin": 20,
+      "notFlag": "mong_stage_friend"
+    },
+    "priority": 8,
+    "effect": {
+      "setFlag": "mong_stage_friend"
+    },
+    "lines": [
+      "음… 우리… 이제 친구인 것 같아요…",
+      "…이제 이름으로 불러도 돼…? {player}…"
     ],
     "choices": [
       {
-        "text": "우와, 고마워 몽이!",
-        "effect": { "friendship": 10, "giveItem": "furn_mong_painting", "flag": "mong_house_visit_done" }
+        "text": "응, 좋아!",
+        "effect": {
+          "friendship": 1
+        },
+        "reply": "음… 이름 부르니까… 따뜻한 것 같아…"
+      },
+      {
+        "text": "벌써 친구였는데?",
+        "effect": {},
+        "reply": "아… 내가 또 늦게 알아챘구나… 괜찮은 것 같아…"
       }
     ]
   },
   {
-    "id": "mong_morning_1",
-    "when": { "timeOfDay": ["morning"] },
-    "priority": 18,
+    "id": "mong_f02",
+    "cat": "friendship",
+    "when": {
+      "friendshipMin": 50,
+      "notFlag": "mong_stage_best"
+    },
+    "priority": 8,
+    "effect": {
+      "setFlag": "mong_stage_best"
+    },
     "lines": [
-      "흐암… 아직 조금 졸린 것 같아… 구름이 양털처럼 폭신하네…"
+      "{player}… 아니…",
+      "'{player}별'… 이렇게 부르고 싶은 것 같아…",
+      "…괜찮아?"
+    ],
+    "choices": [
+      {
+        "text": "좋아, 마음에 들어!",
+        "effect": {
+          "friendship": 1
+        }
+      },
+      {
+        "text": "왜 별이야?",
+        "effect": {},
+        "reply": "음… 밤에 제일 먼저 찾게 되니까… 인 것 같아…"
+      }
     ]
   },
   {
-    "id": "mong_day_1",
-    "when": { "timeOfDay": ["day"] },
-    "priority": 18,
+    "id": "mong_f03",
+    "cat": "friendship",
+    "when": {
+      "friendshipMin": 50,
+      "notFlag": "mong_painting_given",
+      "notDailyFlag": "mong_gift_today"
+    },
+    "priority": 8,
+    "effect": {
+      "setFlag": "mong_painting_given",
+      "setDailyFlag": "mong_gift_today",
+      "giveItem": "mong_painting"
+    },
     "lines": [
-      "광장 큰 나무 밑은 바람이 솔솔 불어서 스케치하기 좋은 것 같아…"
+      "이거… 내가 그린 그림이야…",
+      "{player}별 집에 걸어 두면… 좋을 것 같아서…",
+      "…잘 그렸는지는 모르겠어…"
     ]
   },
   {
-    "id": "mong_evening_1",
-    "when": { "timeOfDay": ["evening"] },
-    "priority": 18,
+    "id": "mong_f04",
+    "cat": "friendship",
+    "when": {
+      "friendshipMin": 50,
+      "flag": "mong_painting_given",
+      "notDailyFlag": "mong_gift_today"
+    },
+    "priority": 7,
+    "effect": {
+      "setDailyFlag": "mong_gift_today",
+      "giveItem": "$giftFurniture"
+    },
     "lines": [
-      "분홍빛 노을 색깔을 팔레트에 다 담을 수 있으면 좋을 텐데…"
+      "음… 오늘은 {furniture}…",
+      "예뻐 보여서 가져왔어… {player}별 집에 어울릴 것 같아…"
     ]
   },
   {
-    "id": "mong_night_1",
-    "when": { "timeOfDay": ["night"] },
-    "priority": 20,
+    "id": "mong_f05",
+    "cat": "friendship",
+    "when": {
+      "memory": "gift:mong",
+      "friendshipMax": 19
+    },
+    "priority": 7,
     "lines": [
-      "밤 해변에서 별을 보고 있으면… 마음속 파도도 조용해지는 것 같아…"
+      "음… 저한테…?",
+      "고마운 것 같아요… 아니, 고마워요…"
     ]
   },
   {
-    "id": "mong_friend_1",
-    "when": { "friendshipMin": 20 },
-    "priority": 24,
+    "id": "mong_f06",
+    "cat": "friendship",
+    "when": {
+      "memory": "gift:mong",
+      "friendshipMin": 20
+    },
+    "priority": 7,
     "lines": [
-      "음… {player}는 색깔로 치면 따뜻한 크림색 같은 친구인 것 같아…"
+      "선물… 그림 옆에 두고 매일 볼 것 같아…",
+      "고마워, {player}…"
     ]
   },
   {
-    "id": "mong_bestie_1",
-    "when": { "friendshipMin": 50 },
-    "priority": 32,
+    "id": "mong_e01",
+    "cat": "event",
+    "when": {
+      "timeOfDay": [
+        "day",
+        "evening"
+      ],
+      "furnitureCountMin": 5,
+      "notFlag": "mong_visit_done",
+      "friendshipMax": 19
+    },
+    "priority": 9,
     "lines": [
-      "언제든 내 옆에 앉아도 돼, {player}… 같이 말없이 구름만 봐도 좋은 것 같아…"
+      "음… 소문 들었어요…",
+      "집에 가구가 다섯 개나 된다고…",
+      "…구경 가도 될 것 같아요…?"
+    ],
+    "choices": [
+      {
+        "text": "응, 놀러 와!",
+        "effect": {
+          "startHouseVisit": true
+        }
+      },
+      {
+        "text": "다음에 와 줘",
+        "effect": {},
+        "reply": "음… 그럼 다음에… 기다리는 것도 좋은 것 같아요…"
+      }
     ]
   },
   {
-    "id": "mong_daily_1",
-    "when": {},
-    "priority": 5,
+    "id": "mong_e02",
+    "cat": "event",
+    "when": {
+      "timeOfDay": [
+        "day",
+        "evening"
+      ],
+      "furnitureCountMin": 5,
+      "notFlag": "mong_visit_done",
+      "friendshipMin": 20
+    },
+    "priority": 9,
     "lines": [
-      "가구를 하나씩 놓다 보면 집이 나만의 작은 미술관이 되는 것 같아…"
+      "{player}… 집에 가구가 다섯 개나 됐다며…",
+      "음… 보고 싶은 것 같아…",
+      "지금 가도 돼…?"
+    ],
+    "choices": [
+      {
+        "text": "응, 가자!",
+        "effect": {
+          "startHouseVisit": true
+        }
+      },
+      {
+        "text": "조금만 더 꾸미고!",
+        "effect": {},
+        "reply": "음… 기다릴게… 완성 전 그림도 예쁜데…"
+      }
     ]
   },
   {
-    "id": "mong_daily_2",
-    "when": {},
-    "priority": 5,
+    "id": "mong_e03",
+    "cat": "event",
+    "when": {
+      "trigger": "enterHouse",
+      "flag": "mong_visiting"
+    },
+    "priority": 10,
     "lines": [
-      "밤바다에 달빛 해파리가 뜬다는 소문을 들었어… 꼭 보고 싶다…"
+      "와… 남의 집 냄새…",
+      "좋은 것 같아…",
+      "천천히 볼게… 그림 보는 것처럼…"
     ]
   },
   {
-    "id": "mong_daily_3",
-    "when": {},
-    "priority": 5,
+    "id": "mong_e04",
+    "cat": "event",
+    "when": {
+      "trigger": "enterHouse",
+      "flag": "mong_visiting",
+      "followOf": "mong_e03"
+    },
+    "priority": 10,
     "lines": [
-      "음… 오늘은 바람 냄새가 달콤한 것 같아…"
+      "$variants"
+    ],
+    "variants": {
+      "몽이의 그림": "어… 내 그림… 걸어 놨구나… 얼굴이 뜨거운 것 같아…",
+      "별 무늬 러그": "별 무늬 러그… 바닥에 밤하늘이 있는 것 같아… 제일 좋아…",
+      "물고기 어항": "물고기 어항… 물고기들이 나를 구경하는 것 같아…",
+      "조개 램프": "조개 램프… 소라가 보면 엄청 부러워할 것 같아…",
+      "침대": "침대… 음… 잠깐만 누워 봐도… 아, 아니야… 참을 수 있을 것 같아…",
+      "나무 탁자": "나무 탁자… 여기서 그림 그리면 잘 그려질 것 같아…",
+      "나무 의자": "나무 의자… 앉으면 졸릴 것 같아… 좋은 뜻이야…",
+      "작은 화분": "작은 화분… 잎이 손 흔드는 것 같아…",
+      "_default": "음… 다 제자리에 있는 것 같아… 집이 숨을 쉬는 것 같아…"
+    }
+  },
+  {
+    "id": "mong_e05",
+    "cat": "event",
+    "when": {
+      "trigger": "enterHouse",
+      "flag": "mong_visiting",
+      "followOf": "mong_e04",
+      "friendshipMax": 19
+    },
+    "priority": 10,
+    "effect": {
+      "setFlag": "mong_visit_done",
+      "friendship": 5,
+      "memory": "visit:house"
+    },
+    "lines": [
+      "음… 이 집은… 주인을 닮은 것 같아요…",
+      "구경시켜 줘서 고마워요…",
+      "오늘 밤 별 볼 때… 생각날 것 같아요…"
+    ]
+  },
+  {
+    "id": "mong_e06",
+    "cat": "event",
+    "when": {
+      "trigger": "enterHouse",
+      "flag": "mong_visiting",
+      "followOf": "mong_e04",
+      "friendshipMin": 20
+    },
+    "priority": 10,
+    "effect": {
+      "setFlag": "mong_visit_done",
+      "friendship": 5,
+      "memory": "visit:house"
+    },
+    "lines": [
+      "음… 이 집… {player:랑} 닮은 것 같아… 따뜻해…",
+      "구경시켜 줘서 고마워…",
+      "오늘 밤 별 볼 때… 이 방 생각날 것 같아…"
     ]
   }
 ]

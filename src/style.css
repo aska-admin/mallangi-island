@@ -89,6 +89,11 @@ body {
   box-shadow: 0 3px 8px rgba(60, 47, 39, 0.14);
 }
 
+.duel-pill {
+  background: rgba(244, 201, 93, 0.95);
+  border-color: #cfa135;
+}
+
 .hud-actions {
   display: flex;
   gap: 6px;
@@ -165,6 +170,7 @@ body {
   border-radius: 18px;
   padding: 14px 18px;
   box-shadow: 0 8px 24px rgba(60, 47, 39, 0.22);
+  z-index: 40;
 }
 
 .dialogue-speaker {
@@ -284,14 +290,17 @@ body {
   position: absolute;
   left: calc(12px + var(--safe-left));
   bottom: calc(12px + var(--safe-bottom));
-  background: rgba(40, 34, 30, 0.85);
+  background: rgba(40, 34, 30, 0.88);
   color: #fff;
   padding: 6px 10px;
   border-radius: 10px;
-  font-size: 12px;
+  font-size: 11px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
+  max-width: calc(100vw - 110px);
+  z-index: 30;
 }
 
 .sw-banner {

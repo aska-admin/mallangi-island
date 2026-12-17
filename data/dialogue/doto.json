@@ -1,116 +1,619 @@
 [
   {
-    "id": "doto_first_sale_celebrate",
-    "when": { "memory": "sold", "notFlag": "doto_first_sale_done" },
-    "priority": 100,
+    "id": "doto_d01",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
     "lines": [
-      "어머, {player}님! 방금 첫 물고기를 파셨군요!",
-      "축하드려요, 손님! 기념으로 장사에 도움이 되는 작은 팁을 드릴게요. 친해지면 매입가도 조금씩 올려드려요!"
+      "어서 오세요, 손님! 오늘도 물건 잘 정리해 뒀어요."
+    ]
+  },
+  {
+    "id": "doto_d02",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "물고기를 가져오시면 바로 값을 쳐 드려요, 손님!"
+    ]
+  },
+  {
+    "id": "doto_d03",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "진열대는 매일 새벽 다섯 시에 바뀌어요.",
+      "내일도 들러 주세요, 손님!"
+    ]
+  },
+  {
+    "id": "doto_d04",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "계산은 정확하게! 그게 도토 가게의 약속이에요, 손님."
+    ]
+  },
+  {
+    "id": "doto_d05",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "천천히 둘러보셔도 돼요, 손님!",
+      "고르는 시간도 장사의 일부니까요."
+    ]
+  },
+  {
+    "id": "doto_d06",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "가방이 꽉 차면 낚시를 못 해요.",
+      "가득 차기 전에 팔러 오세요, 손님!"
+    ]
+  },
+  {
+    "id": "doto_d07",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "흔한 물고기도 모으면 꽤 돼요.",
+      "티끌 모아 가구예요, 손님!"
+    ]
+  },
+  {
+    "id": "doto_d08",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "{player} 손님, 오늘은 뭐 찾으세요?",
+      "지난번에 보신 것도 제가 다 기억해 두고 있어요!"
+    ]
+  },
+  {
+    "id": "doto_d09",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "사실 저, 도토리 모으는 게 취미예요.",
+      "가게 일도 그거랑 비슷해요. 차곡차곡!"
+    ]
+  },
+  {
+    "id": "doto_d10",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "{player} 손님이 오면 장부 쓰는 게 즐거워져요.",
+      "…아, 이건 비밀이에요!"
+    ]
+  },
+  {
+    "id": "doto_d11",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "어제 진열대를 세 번이나 다시 놓았어요.",
+      "줄이 안 맞으면 잠이 안 오거든요."
+    ]
+  },
+  {
+    "id": "doto_d12",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "귀한 물고기는 팔기 전에 한 번 더 들여다보세요.",
+      "정말 예쁘거든요, {player} 손님!"
+    ]
+  },
+  {
+    "id": "doto_d13",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "섬에 손님이 {player} 씨뿐이라 그런가…",
+      "문 열 때마다 언제 오나 기다리게 돼요."
+    ]
+  },
+  {
+    "id": "doto_d14",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "가구는 놓을 자리부터 생각하고 사면 실패가 없어요.",
+      "장사꾼의 비밀 팁이에요, {player} 손님!"
+    ]
+  },
+  {
+    "id": "doto_d15",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "{player} 단골님! 오늘도 와 줬네요.",
+      "단골님이 오면 가게 문 여는 맛이 나요."
+    ]
+  },
+  {
+    "id": "doto_d16",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "단골님 집 얘기 들으면 제가 다 뿌듯해요.",
+      "제 가게 가구가 거기 있잖아요!"
+    ]
+  },
+  {
+    "id": "doto_d17",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "솔직히 말하면요, 장사보다 단골님이랑 수다 떠는 게 더 좋아요.",
+      "소라 씨한테는 말하면 안 돼요! 온 섬에 소문내요."
+    ]
+  },
+  {
+    "id": "doto_d18",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "단골님, 너무 무리하지 말아요.",
+      "물고기는 내일도 있고, 저도 내일 여기 있어요."
+    ]
+  },
+  {
+    "id": "doto_d19",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "장부 맨 앞 장에 단골님 이름을 크게 적어 놨어요.",
+      "제일 소중한 손님이니까요!"
+    ]
+  },
+  {
+    "id": "doto_d20",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "오늘 진열 어때요, 단골님?",
+      "사실 단골님 집에 어울릴 것부터 골라서 앞에 놨어요."
+    ]
+  },
+  {
+    "id": "doto_t01",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "morning"
+      ],
+      "friendshipMax": 19
+    },
+    "priority": 5,
+    "lines": [
+      "좋은 아침이에요, 손님!",
+      "아침 진열이 하루 중 제일 깔끔해요."
+    ]
+  },
+  {
+    "id": "doto_t02",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "morning"
+      ],
+      "friendshipMin": 20
+    },
+    "priority": 5,
+    "lines": [
+      "{player} 손님, 일찍 나왔네요!",
+      "아침엔 강에서 은어가 잡힌대요. 귀한 거라 값을 잘 쳐 드릴게요!"
+    ]
+  },
+  {
+    "id": "doto_t03",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "day"
+      ],
+      "friendshipMax": 19
+    },
+    "priority": 5,
+    "lines": [
+      "점심때도 가게는 열려 있어요, 손님!"
+    ]
+  },
+  {
+    "id": "doto_t04",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "day"
+      ],
+      "friendshipMin": 20
+    },
+    "priority": 5,
+    "lines": [
+      "낮엔 바다에서 고등어가 잘 잡힌대요.",
+      "값도 괜찮으니까 한번 노려 보세요, {player} 손님!"
+    ]
+  },
+  {
+    "id": "doto_t05",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "evening"
+      ],
+      "friendshipMax": 19
+    },
+    "priority": 5,
+    "lines": [
+      "벌써 저녁이네요. 오늘 하루도 수고하셨어요, 손님."
+    ]
+  },
+  {
+    "id": "doto_t06",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "evening"
+      ],
+      "friendshipMin": 20
+    },
+    "priority": 5,
+    "lines": [
+      "노을 지면 장부 정리할 시간이에요.",
+      "오늘은 {player} 손님 덕에 장부가 두꺼워졌어요."
+    ]
+  },
+  {
+    "id": "doto_t07",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "night"
+      ],
+      "friendshipMax": 19
+    },
+    "priority": 5,
+    "lines": [
+      "가게는 밤 열 시에 닫아요.",
+      "살 게 있으면 서둘러 주세요, 손님!"
+    ]
+  },
+  {
+    "id": "doto_t08",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "night"
+      ],
+      "friendshipMin": 20
+    },
+    "priority": 5,
+    "lines": [
+      "밤바다엔 달빛 해파리가 나온대요.",
+      "잡으면 꼭 저한테 먼저 보여 줘요! 구경만이라도요!"
+    ]
+  },
+  {
+    "id": "doto_f01",
+    "cat": "friendship",
+    "when": {
+      "friendshipMin": 20,
+      "notFlag": "doto_stage_friend"
+    },
+    "priority": 8,
+    "effect": {
+      "setFlag": "doto_stage_friend"
+    },
+    "lines": [
+      "저기… 매일 와 주셔서 이제 이름을 외웠어요.",
+      "{player} 손님, 맞죠? 장부에도 이름으로 적을게요!"
     ],
     "choices": [
-      { "text": "고마워, 도토!", "effect": { "friendship": 5, "flag": "doto_first_sale_done" } }
+      {
+        "text": "맞아, 기억해 줘서 고마워!",
+        "effect": {
+          "friendship": 1
+        }
+      },
+      {
+        "text": "장부에 뭐라고 적혀 있는데?",
+        "effect": {},
+        "reply": "그건… 장사 비밀이에요! 나쁜 말은 없어요, 진짜로요."
+      }
     ]
   },
   {
-    "id": "doto_shop_open_greet",
-    "when": { "timeOfDay": ["morning", "day", "evening"], "shopOpen": true },
-    "priority": 50,
+    "id": "doto_f02",
+    "cat": "friendship",
+    "when": {
+      "friendshipMin": 50,
+      "notFlag": "doto_stage_best"
+    },
+    "priority": 8,
+    "effect": {
+      "setFlag": "doto_stage_best"
+    },
     "lines": [
-      "어서 오세요, {player}님! 오늘 들어온 가구들 한번 구경해 보실래요?",
-      "물고기도 언제든 제값에 사드려요, 손님!"
+      "{player} 손님… 아니,",
+      "이제 '단골님'이라고 불러도 될까요?",
+      "장부에 단골 표시도 벌써 해 뒀어요!"
     ],
     "choices": [
-      { "text": "가게 열기", "effect": { "openShop": true } },
-      { "text": "인사만 할게", "effect": { "friendship": 1 } }
+      {
+        "text": "좋아, 단골님 할게!",
+        "effect": {
+          "friendship": 1
+        }
+      },
+      {
+        "text": "할인도 해 주는 거야?",
+        "effect": {},
+        "reply": "으음… 그건 이미 호감도 보너스로 드리고 있어요! 꼼꼼하죠?"
+      }
     ]
   },
   {
-    "id": "doto_morning_1",
-    "when": { "timeOfDay": ["morning"] },
-    "priority": 15,
+    "id": "doto_f03",
+    "cat": "friendship",
+    "when": {
+      "friendshipMin": 50,
+      "notDailyFlag": "doto_gift_today"
+    },
+    "priority": 7,
+    "effect": {
+      "setDailyFlag": "doto_gift_today",
+      "giveItem": "$giftFurniture"
+    },
     "lines": [
-      "좋은 아침이에요, 손님! 새벽 5시에 가게 물건을 새로 들여놨답니다.",
-      "오늘은 어떤 멋진 가구가 기다리고 있을까요?"
+      "단골님, 잠깐만요!",
+      "단골님 주려고 {furniture} 하나 챙겨 뒀어요.",
+      "진열 남은 거 아니에요. 진짜 골라 둔 거예요!"
     ]
   },
   {
-    "id": "doto_day_1",
-    "when": { "timeOfDay": ["day"] },
-    "priority": 15,
+    "id": "doto_f04",
+    "cat": "friendship",
+    "when": {
+      "memory": "gift:doto",
+      "friendshipMax": 19
+    },
+    "priority": 7,
     "lines": [
-      "한낮 햇살이 따뜻해서 가게 앞 쓸기가 딱 좋아요, 손님!",
-      "강이나 바다에서 잡은 물고기가 있으면 가져와 주세요."
+      "어? 저한테 주시는 거예요?",
+      "손님이 선물을 주신 건 처음이에요… 감사합니다!"
     ]
   },
   {
-    "id": "doto_evening_1",
-    "when": { "timeOfDay": ["evening"] },
-    "priority": 15,
+    "id": "doto_f05",
+    "cat": "friendship",
+    "when": {
+      "memory": "gift:doto",
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 7,
     "lines": [
-      "노을이 예쁘네요, 손님! 가게는 밤 10시까지 열려 있어요.",
-      "저녁에만 잡히는 물고기도 있다던데, 혹시 보셨나요?"
+      "{player} 손님, 이거 정말 받아도 돼요?",
+      "가게에서 제일 잘 보이는 데 둘게요!"
     ]
   },
   {
-    "id": "doto_night_closed",
-    "when": { "timeOfDay": ["night"], "shopOpen": false },
-    "priority": 40,
+    "id": "doto_f06",
+    "cat": "friendship",
+    "when": {
+      "memory": "gift:doto",
+      "friendshipMin": 50
+    },
+    "priority": 7,
     "lines": [
-      "후아… 오늘 영업은 22시에 마감했어요, 손님.",
-      "내일 아침 7시에 다시 문을 열 테니 편히 쉬세요!"
+      "단골님 선물은 장부에 '보물'이라고 적어 둘게요.",
+      "농담 아니에요, 진짜 적었어요!"
     ]
   },
   {
-    "id": "doto_friend_rare_fish",
-    "when": { "friendshipMin": 20, "memory": "caught_fish:rare" },
-    "priority": 35,
+    "id": "doto_e01",
+    "cat": "event",
+    "when": {
+      "trigger": "afterSell",
+      "notFlag": "first_sale_done"
+    },
+    "priority": 10,
+    "effect": {
+      "setFlag": "first_sale_done",
+      "friendship": 5,
+      "memory": "sold:first"
+    },
     "lines": [
-      "{player}님! 방금 엄청 귀한 {fish} 잡으셨다면서요?!",
-      "와아… 역시 낚시 실력이 남다르세요, 손님!"
-    ]
-  },
-  {
-    "id": "doto_bestie_gift",
-    "when": { "friendshipMin": 50, "notFlag": "doto_bestie_bonus_today" },
-    "priority": 60,
-    "lines": [
-      "{player}님, 이제 우리 단짝이죠? 늘 가게에 와 주셔서 정말 고마워요!",
-      "오늘은 특별히 물고기 매입 보너스를 듬뿍 챙겨드릴게요, 손님!"
+      "앗! 손님, 방금 그게… 이 섬 가게의 첫 거래예요!",
+      "잠깐만요, 장부 첫 장에 적어야 해요. 오늘 날짜랑… {fish} 한 마리!",
+      "축하해요! 첫 코인은 꼭 기억해 두세요."
     ],
     "choices": [
-      { "text": "고마워!", "effect": { "friendship": 3, "coins": 50, "flag": "doto_bestie_bonus_today" } }
+      {
+        "text": "고마워! 앞으로 자주 올게",
+        "effect": {},
+        "reply": "그럼 도토 가게는 매일 아침 깨끗하게 열어 둘게요, 손님!"
+      },
+      {
+        "text": "벌써 부자 된 기분이야",
+        "effect": {},
+        "reply": "후후, 그 기분 그대로 가구 구경하고 가실래요? …아니에요, 오늘은 축하만 할게요!"
+      }
     ]
   },
   {
-    "id": "doto_daily_1",
-    "when": {},
-    "priority": 5,
+    "id": "doto_e02",
+    "cat": "event",
+    "when": {
+      "flag": "first_sale_done",
+      "notFlag": "first_sale_followup",
+      "memory": "sold:first"
+    },
+    "priority": 9,
+    "effect": {
+      "setFlag": "first_sale_followup"
+    },
     "lines": [
-      "도토리처럼 동글동글 알찬 하루 보내세요, 손님!"
+      "어제 첫 거래, 장부에 예쁘게 적어 놨어요.",
+      "날짜 옆에 별표도 그렸어요. 꼼꼼하죠?"
     ]
   },
   {
-    "id": "doto_daily_2",
-    "when": {},
-    "priority": 5,
+    "id": "doto_e03",
+    "cat": "event",
+    "when": {
+      "flag": "first_sale_done",
+      "notFlag": "first_buy_done",
+      "trigger": "afterBuy"
+    },
+    "priority": 9,
+    "effect": {
+      "setFlag": "first_buy_done"
+    },
     "lines": [
-      "집 안에 가구를 놓으면 분위기가 확 살아난대요, 손님!"
+      "첫 가구 구매 감사합니다, 손님!",
+      "판 돈으로 산 첫 가구는… 왠지 더 반짝여 보이지 않아요?"
     ]
   },
   {
-    "id": "doto_daily_3",
-    "when": {},
-    "priority": 5,
+    "id": "doto_e04",
+    "cat": "event",
+    "when": {
+      "flag": "first_sale_done",
+      "memory": "sold:rare"
+    },
+    "priority": 6,
     "lines": [
-      "가방이 가득 차면 저한테 물고기를 파시면 코인이 쏠쏠해요!"
+      "와, {fish}! 이런 건 가게 생기고 몇 번 못 봤어요.",
+      "손 떨려서 계산 두 번 했어요. 맞게 드린 거 맞아요!"
     ]
   },
   {
-    "id": "doto_daily_4",
-    "when": {},
+    "id": "doto_e05",
+    "cat": "event",
+    "when": {
+      "memory": "duel:win"
+    },
+    "priority": 6,
+    "lines": [
+      "소라 씨가 대결에서 졌다고 가게 앞에서 한참 투덜댔어요.",
+      "손님, 대단한데요? 근데 소라 씨 기분은 내일이면 풀릴 거예요."
+    ]
+  },
+  {
+    "id": "doto_e06",
+    "cat": "event",
+    "when": {
+      "flag": "mong_visit_done",
+      "notFlag": "doto_heard_visit"
+    },
+    "priority": 6,
+    "effect": {
+      "setFlag": "doto_heard_visit"
+    },
+    "lines": [
+      "몽이 씨가 손님 집이 예뻤다고 하던데요?",
+      "제 가게 가구 덕분이라고 꼭 말해 줘야겠어요. 후후!"
+    ]
+  },
+  {
+    "id": "doto_sign_01",
+    "cat": "sign",
+    "when": {
+      "trigger": "signClosed",
+      "hour": [
+        22,
+        23
+      ]
+    },
     "priority": 5,
     "lines": [
-      "섬 열쇠는 다른 기기에서도 같은 섬을 열 수 있는 소중한 열쇠예요, 손님!"
+      "[팻말] 오늘 영업 끝! 영업시간 07:00~22:00",
+      "내일 아침에 만나요, 손님! — 도토"
+    ]
+  },
+  {
+    "id": "doto_sign_02",
+    "cat": "sign",
+    "when": {
+      "trigger": "signClosed",
+      "hour": [
+        0,
+        6
+      ]
+    },
+    "priority": 5,
+    "lines": [
+      "[팻말] 지금은 도토도 자는 시간이에요. 쿨쿨…",
+      "아침 일곱 시에 문 열어요! — 도토"
     ]
   }
 ]

@@ -24,6 +24,7 @@ export function createInitialResidents(): ResidentState[] {
     recentDialogues: [],
     memory: [],
     flags: {},
+    dailyFlags: {},
   }));
 }
 
@@ -50,6 +51,7 @@ export function createInitialSaveData(playerName = '말랑이'): SaveData {
       day: clock.dayKey,
       stock: generateDailyShopStock(clock.dayKey),
     },
+    duel: null,
     log: {
       fishCaught: {},
       firstPlayedDay: clock.dayKey,
@@ -83,6 +85,10 @@ export function migrateSaveData(raw: unknown): SaveData {
       recentDialogues: Array.isArray(existing.recentDialogues) ? existing.recentDialogues : [],
       memory: Array.isArray(existing.memory) ? existing.memory.slice(-10) : [],
       flags: existing.flags && typeof existing.flags === 'object' ? { ...existing.flags } : {},
+      dailyFlags:
+        existing.dailyFlags && typeof existing.dailyFlags === 'object'
+          ? { ...existing.dailyFlags }
+          : {},
     };
   });
 
@@ -104,6 +110,7 @@ export function migrateSaveData(raw: unknown): SaveData {
       obj.shop && typeof obj.shop.day === 'string' && Array.isArray(obj.shop.stock)
         ? obj.shop
         : base.shop,
+    duel: obj.duel && typeof obj.duel === 'object' ? { ...obj.duel } : null,
     log: {
       fishCaught: obj.log?.fishCaught ?? {},
       firstPlayedDay: obj.log?.firstPlayedDay ?? base.log.firstPlayedDay,

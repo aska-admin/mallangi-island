@@ -1,109 +1,620 @@
 [
   {
-    "id": "sora_duel_offer",
-    "when": { "notFlag": "sora_duel_today" },
-    "priority": 45,
+    "id": "sora_d01",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
     "lines": [
-      "야호 {player}! 오늘 파도 소리 진짜 좋지롱!",
-      "우리 오늘 누가 더 멋진 물고기를 잡나 낚시 대결할래?!"
+      "안녕하세요! 저는 소라예요지롱!",
+      "섬에서 바다를 제일 좋아하는 건 저예요. 확실해요!"
+    ]
+  },
+  {
+    "id": "sora_d02",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "낚시 해 봤어요?",
+      "찌가 쑥 들어갈 때 바로 눌러야 해요지롱!"
+    ]
+  },
+  {
+    "id": "sora_d03",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "가짜 입질에 속으면 안 돼요!",
+      "저도 처음엔 맨날 속았지롱…"
+    ]
+  },
+  {
+    "id": "sora_d04",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "바닷물고기가 강물고기보다 더 반짝거려요.",
+      "제 생각엔요! 반박은 안 받아요지롱."
+    ]
+  },
+  {
+    "id": "sora_d05",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "해변 모래 위에서 낮잠 자면 최고예요지롱~"
+    ]
+  },
+  {
+    "id": "sora_d06",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "몽이 알아요? 맨날 졸려 해요.",
+      "근데 그림은 진짜 잘 그려요. 신기하지롱!"
+    ]
+  },
+  {
+    "id": "sora_d07",
+    "cat": "daily",
+    "when": {
+      "friendshipMax": 19
+    },
+    "priority": 3,
+    "lines": [
+      "도토 가게 가 봤어요?",
+      "도토는 계산할 때 표정이 엄청 진지해요지롱. 웃기죠?"
+    ]
+  },
+  {
+    "id": "sora_d08",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "{player}! 오늘 몇 마리 잡았어?",
+      "나는? 비밀이지롱!"
+    ]
+  },
+  {
+    "id": "sora_d09",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "나 사실 헤엄도 엄청 잘 쳐.",
+      "물고기보다 빠를걸? …아마도지롱."
+    ]
+  },
+  {
+    "id": "sora_d10",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "{player:랑} 얘기하면 시간 가는 줄 모르겠어!",
+      "아, 이것도 말해야지. 어제 말이야, 갈매기가… 아니다, 이건 내일 얘기할래!"
+    ]
+  },
+  {
+    "id": "sora_d11",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "전갱이 흔하다고 무시하면 안 돼!",
+      "햇빛 받으면 제일 반짝이는 건 전갱이지롱."
+    ]
+  },
+  {
+    "id": "sora_d12",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "언젠가 섬에서 제일 귀한 물고기를 잡을 거야.",
+      "그때 {player:이} 증인 해 줘!"
+    ]
+  },
+  {
+    "id": "sora_d13",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "예쁜 조개껍데기 보면 한참 들여다보게 돼.",
+      "{player}도 그래? 아니야? 나만 그래지롱?"
+    ]
+  },
+  {
+    "id": "sora_d14",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 3,
+    "lines": [
+      "도토한테 물고기 비싸게 팔려면, 웃으면서 내밀어 봐.",
+      "…농담이지롱! 도토는 그런 거 안 봐. 장부만 봐."
+    ]
+  },
+  {
+    "id": "sora_d15",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "낚시 짝꿍! 왔구나!",
+      "오늘도 같이 바다 보자지롱."
+    ]
+  },
+  {
+    "id": "sora_d16",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "짝꿍, 나는 지는 게 제일 싫은데…",
+      "짝꿍한테 지는 건 쪼금 괜찮아. 진짜 쪼금!"
+    ]
+  },
+  {
+    "id": "sora_d17",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "짝꿍이랑 섬 한 바퀴 돌면",
+      "기분이 바닷물처럼 시원해지지롱!"
+    ]
+  },
+  {
+    "id": "sora_d18",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "있잖아, 짝꿍. 바다 끝에는 뭐가 있을까?",
+      "…아무것도 없어도 괜찮아. 여기가 제일 좋으니까지롱."
+    ]
+  },
+  {
+    "id": "sora_d19",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "짝꿍 덕분에 요즘 낚시가 두 배로 재밌지롱!",
+      "혼자 할 때는 몰랐어."
+    ]
+  },
+  {
+    "id": "sora_d20",
+    "cat": "daily",
+    "when": {
+      "friendshipMin": 50
+    },
+    "priority": 3,
+    "lines": [
+      "오늘은 대결 말고, 그냥 나란히 앉아서 찌만 보자.",
+      "그것도 좋지롱."
+    ]
+  },
+  {
+    "id": "sora_t01",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "morning"
+      ],
+      "friendshipMax": 19
+    },
+    "priority": 5,
+    "lines": [
+      "좋은 아침이에요!",
+      "아침 바다는 반짝반짝해요지롱!"
+    ]
+  },
+  {
+    "id": "sora_t02",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "morning"
+      ],
+      "friendshipMin": 20
+    },
+    "priority": 5,
+    "lines": [
+      "{player}, 아침엔 강에서 은어가 나온대!",
+      "…근데 나는 바다파라서 안 가지롱. 흥."
+    ]
+  },
+  {
+    "id": "sora_t03",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "day"
+      ],
+      "friendshipMax": 19
+    },
+    "priority": 5,
+    "lines": [
+      "광장 나무 그늘 시원하죠?",
+      "몽이는 저기서 또 꾸벅꾸벅 졸아요지롱."
+    ]
+  },
+  {
+    "id": "sora_t04",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "day"
+      ],
+      "friendshipMin": 20
+    },
+    "priority": 5,
+    "lines": [
+      "낮엔 고등어 시간이지롱!",
+      "나는 벌써 두 마리 잡았어. 진짜야! …한 마리일 수도."
+    ]
+  },
+  {
+    "id": "sora_t05",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "evening"
+      ],
+      "friendshipMax": 19
+    },
+    "priority": 5,
+    "lines": [
+      "강가 노을 예쁘죠?",
+      "저녁엔 강에서 메기가 나와요지롱."
+    ]
+  },
+  {
+    "id": "sora_t06",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "evening"
+      ],
+      "friendshipMin": 20
+    },
+    "priority": 5,
+    "lines": [
+      "노을 보면서 걷는 게 하루 중 최고야.",
+      "{player}도 같이 걷자지롱!"
+    ]
+  },
+  {
+    "id": "sora_t07",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "night"
+      ],
+      "friendshipMax": 19
+    },
+    "priority": 5,
+    "lines": [
+      "저는 아홉 시면 집에 가요.",
+      "밤바다는 몽이 차지예요지롱."
+    ]
+  },
+  {
+    "id": "sora_t08",
+    "cat": "time",
+    "when": {
+      "timeOfDay": [
+        "night"
+      ],
+      "friendshipMin": 20
+    },
+    "priority": 5,
+    "lines": [
+      "밤바다엔 달빛 해파리가 나온대…",
+      "나도 아직 한 번도 못 잡았어. 나보다 먼저 잡으면 안 된다지롱!"
+    ]
+  },
+  {
+    "id": "sora_f01",
+    "cat": "friendship",
+    "when": {
+      "friendshipMin": 20,
+      "notFlag": "sora_stage_friend"
+    },
+    "priority": 8,
+    "effect": {
+      "setFlag": "sora_stage_friend"
+    },
+    "lines": [
+      "이제 우리 친구 맞죠?",
+      "그럼 존댓말 그만! {player}, 앞으로 반말해도 되지롱?"
     ],
     "choices": [
-      { "text": "좋아, 대결!", "effect": { "friendship": 3, "flag": "sora_duel_today" } },
-      { "text": "나중에 할래", "effect": { "friendship": 1 } }
+      {
+        "text": "좋아!",
+        "effect": {
+          "friendship": 1
+        },
+        "reply": "앗싸! 그럼 오늘부터 {player:은} 내 낚시 라이벌이지롱!"
+      },
+      {
+        "text": "벌써 반쯤 하고 있었는데?",
+        "effect": {},
+        "reply": "앗, 들켰다지롱! 헤헤."
+      }
     ]
   },
   {
-    "id": "sora_duel_after_fish",
-    "when": { "flag": "sora_duel_today", "memory": "caught_fish" },
-    "priority": 55,
+    "id": "sora_f02",
+    "cat": "friendship",
+    "when": {
+      "friendshipMin": 50,
+      "notFlag": "sora_stage_best"
+    },
+    "priority": 8,
+    "effect": {
+      "setFlag": "sora_stage_best"
+    },
     "lines": [
-      "오옷! {player}, 방금 {fish} 잡았구나!",
-      "대결 열기가 후끈하네! 나도 질 수 없지롱!"
+      "{player}! 오늘부터 너는 내 '낚시 짝꿍'이야.",
+      "라이벌보다 한 단계 위지롱. 취소는 안 돼!"
     ],
     "choices": [
-      { "text": "다음엔 더 큰 거 잡을게!", "effect": { "friendship": 2 } }
+      {
+        "text": "좋아, 짝꿍!",
+        "effect": {
+          "friendship": 1
+        }
+      },
+      {
+        "text": "그럼 대결은 이제 안 해?",
+        "effect": {},
+        "reply": "무슨 소리! 짝꿍이니까 더 열심히 해야지롱!"
+      }
     ]
   },
   {
-    "id": "sora_night_fish_brag",
-    "when": { "timeOfDay": ["night"], "friendshipMin": 20, "memory": "caught_fish:rare" },
-    "priority": 60,
+    "id": "sora_f03",
+    "cat": "friendship",
+    "when": {
+      "friendshipMin": 50,
+      "notDailyFlag": "sora_gift_today"
+    },
+    "priority": 7,
+    "effect": {
+      "setDailyFlag": "sora_gift_today",
+      "giveItem": "$giftFurniture"
+    },
     "lines": [
-      "어? {player}, 밤에 {fish} 잡았다며? 대박이지롱!",
-      "나도 오늘 밤에 꼭 잡을 거야. 바다의 왕은 나야!"
+      "짝꿍, 손 내밀어 봐!",
+      "짝꿍 주려고 {furniture} 챙겨 왔지롱.",
+      "집에 놓고 나 생각해 줘!"
     ]
   },
   {
-    "id": "sora_morning_1",
-    "when": { "timeOfDay": ["morning"] },
-    "priority": 18,
+    "id": "sora_f04",
+    "cat": "friendship",
+    "when": {
+      "memory": "gift:sora",
+      "friendshipMax": 19
+    },
+    "priority": 7,
     "lines": [
-      "아침 바다 냄새 최고지롱! 찌 던지기 딱 좋은 날씨야!"
+      "어, 저한테요? 고마워요지롱!",
+      "바다 냄새 나는 거면 더 좋았을… 아, 아니에요! 진짜 좋아요!"
     ]
   },
   {
-    "id": "sora_day_1",
-    "when": { "timeOfDay": ["day"] },
-    "priority": 18,
+    "id": "sora_f05",
+    "cat": "friendship",
+    "when": {
+      "memory": "gift:sora",
+      "friendshipMin": 20,
+      "friendshipMax": 49
+    },
+    "priority": 7,
     "lines": [
-      "광장 나무 그늘 아래 있으니까 시원하고 좋지롱~",
-      "바닷가에는 낮에 고등어가 자주 나온대!"
+      "우와, 선물이다!",
+      "{player} 최고지롱! 오늘 대결은 살살 해 줄게. 아마도."
     ]
   },
   {
-    "id": "sora_evening_1",
-    "when": { "timeOfDay": ["evening"] },
-    "priority": 18,
+    "id": "sora_f06",
+    "cat": "friendship",
+    "when": {
+      "memory": "gift:sora",
+      "friendshipMin": 50
+    },
+    "priority": 7,
     "lines": [
-      "강물이 노을빛으로 물드는 거 봐! 저녁엔 메기가 움직이기 시작하지롱!"
+      "짝꿍 선물은 우리 집 제일 잘 보이는 데 둘 거야.",
+      "도토랑 몽이한테 매일 자랑할 거지롱!"
     ]
   },
   {
-    "id": "sora_night_1",
-    "when": { "timeOfDay": ["night"] },
-    "priority": 18,
+    "id": "sora_e01",
+    "cat": "event",
+    "when": {
+      "timeOfDay": [
+        "morning",
+        "evening"
+      ],
+      "friendshipMax": 19,
+      "notDailyFlag": "sora_duel_offered",
+      "inventoryFree": 1
+    },
+    "priority": 9,
+    "effect": {
+      "setDailyFlag": "sora_duel_offered"
+    },
     "lines": [
-      "밤에는 바다에서 문어나 달빛 해파리가 나온대! 안 자고 기다려 볼까?"
+      "저기요! 낚시 좀 해요? 그럼 저랑 대결해요지롱!",
+      "규칙은 간단해요. 지금부터 세 번 던져서",
+      "제일 비싼 물고기를 잡는 쪽이 이기는 거예요!"
+    ],
+    "choices": [
+      {
+        "text": "좋아, 대결!",
+        "effect": {
+          "startDuel": true
+        },
+        "reply": "좋았어요! 시작이에요지롱! 세 번이에요, 세 번!"
+      },
+      {
+        "text": "오늘은 쉴래",
+        "effect": {},
+        "reply": "에이~ 그럼 내일은 꼭이에요지롱!"
+      }
     ]
   },
   {
-    "id": "sora_friend_1",
-    "when": { "friendshipMin": 20 },
-    "priority": 22,
+    "id": "sora_e02",
+    "cat": "event",
+    "when": {
+      "timeOfDay": [
+        "morning",
+        "evening"
+      ],
+      "friendshipMin": 20,
+      "notDailyFlag": "sora_duel_offered",
+      "inventoryFree": 1
+    },
+    "priority": 9,
+    "effect": {
+      "setDailyFlag": "sora_duel_offered"
+    },
     "lines": [
-      "{player}, 너랑 같이 섬을 걸으면 시간이 금방 가지롱!"
+      "{player}! 오늘의 대결 시간이지롱!",
+      "세 번 던져서 제일 비싼 한 마리! 나는 벌써 준비 끝났어!"
+    ],
+    "choices": [
+      {
+        "text": "좋아, 덤벼!",
+        "effect": {
+          "startDuel": true
+        },
+        "reply": "그 말 기다렸지롱! 시작!"
+      },
+      {
+        "text": "내일 하자",
+        "effect": {},
+        "reply": "치, 도망치는 거 아니지? 내일 꼭이다지롱!"
+      }
     ]
   },
   {
-    "id": "sora_bestie_1",
-    "when": { "friendshipMin": 50 },
-    "priority": 30,
+    "id": "sora_e03",
+    "cat": "event",
+    "when": {
+      "trigger": "duelResult",
+      "duelResult": "draw"
+    },
+    "priority": 10,
+    "effect": {
+      "memory": "duel:draw",
+      "friendship": 1
+    },
     "lines": [
-      "우리 진짜 단짝 수달·말랑이 콤비지롱! 앞으로도 매일 놀자!"
+      "어라? 둘이 똑같잖아…",
+      "이건 무승부지롱! 바다가 오늘은 둘 다 좋아하나 봐."
     ]
   },
   {
-    "id": "sora_daily_1",
-    "when": {},
-    "priority": 5,
+    "id": "sora_e04",
+    "cat": "event",
+    "when": {
+      "trigger": "duelResult",
+      "duelResult": "win"
+    },
+    "priority": 10,
+    "effect": {
+      "memory": "duel:win",
+      "friendship": 3
+    },
     "lines": [
-      "낚시는 타이밍이야! 물결이 크게 출렁일 때 딱 눌러야 하지롱!"
+      "뭐야, {fish}?! 내 {soraFish}보다 비싸잖아…",
+      "흥, 이번만 진 거지롱! 내일은 내가 이긴다!"
     ]
   },
   {
-    "id": "sora_daily_2",
-    "when": {},
-    "priority": 5,
+    "id": "sora_e05",
+    "cat": "event",
+    "when": {
+      "trigger": "duelResult",
+      "duelResult": "lose"
+    },
+    "priority": 10,
+    "effect": {
+      "memory": "duel:lose",
+      "friendship": 2
+    },
     "lines": [
-      "가짜 입질에 속으면 물고기가 도망가버려… 조심해!"
+      "내가 이겼다지롱! 내 건 {soraFish}!",
+      "아쉽지? 아쉽지? 내일 또 덤벼!"
     ]
   },
   {
-    "id": "sora_daily_3",
-    "when": {},
-    "priority": 5,
+    "id": "sora_e06",
+    "cat": "event",
+    "when": {
+      "memory": "duel:lose",
+      "notDailyFlag": "sora_duel_offered"
+    },
+    "priority": 6,
     "lines": [
-      "수영하고 싶을 땐 역시 남쪽 해변이 최고지롱!"
+      "어제 대결 기억나지? 내가 이긴 거!",
+      "…오늘은 봐줄 생각 없지롱. 각오해!"
     ]
   }
 ]
