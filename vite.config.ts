@@ -5,7 +5,13 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'assets/CREDITS.md'],
+      includeAssets: [
+        'icons/apple-touch-icon.png',
+        'icons/icon-192.png',
+        'icons/icon-512.png',
+        'assets/sprites/mallangi.png',
+        'assets/CREDITS.md',
+      ],
       manifest: {
         name: '말랑이 섬',
         short_name: '말랑이 섬',

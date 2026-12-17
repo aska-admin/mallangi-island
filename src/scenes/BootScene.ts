@@ -5,6 +5,11 @@ export class BootScene extends Phaser.Scene {
     super({ key: 'BootScene' });
   }
 
+  preload(): void {
+    // 말랑이 외형 확정 시 이 파일만 교체하면 코드 수정 없이 반영됨 (현재: 임시 젤리 도트)
+    this.load.image('char_mallangi', '/assets/sprites/mallangi.png');
+  }
+
   create(): void {
     this.generateTextures();
     this.scene.start('TitleScene');
@@ -137,7 +142,9 @@ export class BootScene extends Phaser.Scene {
       });
     };
 
-    makeCharacter('char_mallangi', 0xfff5eb);
+    if (!this.textures.exists('char_mallangi')) {
+      makeCharacter('char_mallangi', 0xfff5eb);
+    }
     makeCharacter('char_doto', 0xd9884e, 0xb86832);
     makeCharacter('char_sora', 0x6aa9d9, 0x4f8ab8);
     makeCharacter('char_mong', 0xf3e8f8, 0xd5b4f0);

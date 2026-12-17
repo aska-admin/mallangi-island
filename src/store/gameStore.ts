@@ -50,7 +50,7 @@ class GameStore {
 
   refreshShopIfNewDay(emitSave = true): void {
     const clock = getCurrentGameClock();
-    if (this.state.shop.day !== clock.dayKey) {
+    if (!this.state.shop.day || clock.dayKey > this.state.shop.day) {
       this.state.shop = {
         day: clock.dayKey,
         stock: generateDailyShopStock(clock.dayKey),

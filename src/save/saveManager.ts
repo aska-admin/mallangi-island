@@ -110,6 +110,46 @@ export function decodeShareSnapshot(token: string): SaveData | null {
   }
 }
 
+export interface LocationLike {
+  pathname: string;
+  search: string;
+  hash: string;
+}
+
+export interface HistoryLike {
+  replaceState(data: unknown, unused: string, url?: string | URL | null): void;
+}
+
+/**
+ * URL 해시(#key=...)에서 섬 열쇠를 읽고 즉시 주소창·방문 기록에서 제거한다.
+ * 구형 링크(?key=...)가 들어온 경우에도 읽은 즉시 쿼리에서 제거한다.
+ */
+export function consumeIslandKeyFromUrl(
+  loc: LocationLike,
+  hist?: HistoryLike
+): string | null {
+  const hashParams = new URLSearchParams(loc.hash.replace(/^#/, ''));
+  const searchParams = new URLSearchParams(loc.search);
+
+  const hashKey = hashParams.get('key')?.trim() || null;
+  const queryKey = searchParams.get('key')?.trim() || null;
+  const foundKey = hashKey || queryKey;
+
+  if (hashKey !== null || queryKey !== null) {
+    hashParams.delete('key');
+    searchParams.delete('key');
+    const nextSearch = searchParams.toString();
+    const nextHash = hashParams.toString();
+    const cleanUrl =
+      loc.pathname +
+      (nextSearch ? `?${nextSearch}` : '') +
+      (nextHash ? `#${nextHash}` : '');
+    hist?.replaceState(null, '', cleanUrl);
+  }
+
+  return foundKey;
+}
+
 export class SaveManager {
   private cloudTimer: number | null = null;
   private lastSyncedRev = 0;
@@ -122,7 +162,10 @@ export class SaveManager {
   async init(): Promise<{ save: SaveData; islandKey: string; fromShareLink: boolean }> {
     const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
     const shareToken = params?.get('share');
-    const urlKey = params?.get('key');
+    const urlKey =
+      typeof window !== 'undefined'
+        ? consumeIslandKeyFromUrl(window.location, window.history)
+        : null;
 
     if (urlKey) {
       await saveIslandKey(urlKey);

@@ -1,14 +1,36 @@
 # 말랑이 섬 v1 재현 프롬프트
 
-## 통합 재현 프롬프트
+설계서(`ai-control-center/reports/20261217_말랑이섬_게임설계서_Claude.md`) 9장에 따라, 실제로 사용한 지시문 이력과 최종 통합 재현 프롬프트를 기록한다.
+
+## 1. 실제 사용 지시문 이력 (단계별)
+
+### 1단계 · v1 프로토타입 통합 구현 (2026-12-17, 커밋 `443e67a`)
+- 지시 task: `ai-control-center/tasks/20261217_말랑이섬_게임설계.md`
+- 내용: 설계서 v1의 M0~M8 범위를 TypeScript + Vite + Phaser 4 + PWA(`vite-plugin-pwa`)로 `C:\Users\my_as\mallangi-island`에 구현. 데이터 JSON 분리(`data/`), GameStore + IndexedDB + Cloudflare Worker 명세, KST 시간대·낚시·가게·가구 배치·주민 A* 일정·규칙 대사 엔진 구현 및 단위 테스트 9건·프로덕션 빌드 검증.
+
+### 2단계 · 1차 문서 검수 후속 P0 수정·증거 제출 & 로컬 P1 반영 (2026-12-17)
+- 지시 task: `ai-control-center/tasks/20261217_말랑이섬_P0수정.md`
+- 근거 검수 보고서: `ai-control-center/reports/20261217_말랑이섬_프로토타입검수_Claude.md`
+- 내용:
+  - P0-2: Playwright 헤드리스 실브라우저 캡쳐 묶음(타이틀·섬 걷기·낚시 성공/실패·가게·집 가구 배치·대화창) + 콘솔 오류 0건 로그
+  - P0-3: KST 05:00 게임 날짜 경계(`04:59 → 전날`, `05:00 → 오늘`) 및 디버그 빨리감기 날짜 전환 검증
+  - P0-4: `git ls-files`, `vitest run`, `tsc && vite build`, 주민별 대사 개수, `wrangler dev` 로컬 curl 로그(열쇠 가림), 4장 확인 항목 답변 제출
+  - P1 로컬 가능분: `#key=` 해시 수신 + `history.replaceState` 즉시 제거(P1-3), 가게 일일 진열 05:00 갱신(P1-4), `migrate`·3일 대사 반복 금지·Worker 409/413/429 테스트 보강(P1-2), `DialogueProvider` 확인(P1-5), `PROMPTS.md`·`CREDITS.md` 보강(P1-7)
+
+---
+
+## 2. 최종 통합 재현 프롬프트 (실제 결과 기준)
+
 ```text
 ai-control-center/reports/20261217_말랑이섬_게임설계서_Claude.md 설계서를 그대로 따라
 TypeScript + Vite + Phaser PWA 게임 "말랑이 섬" v1을 만들어라.
 - 48×36 타일 섬 지도(말랑이 집, 도토네 가게, 광장, 강, 다리, 남쪽 해변, 주민 집 2채)와 8×6 실내 격자
-- KST(Asia/Seoul) 실시간 기준 아침·낮·저녁·밤 4단계 시간 흐름 및 `?debug=1` 1분=1일 빨리감기
-- 주민 3명(도토, 소라, 몽이) A* 길찾기 일정 이동 및 규칙 기반 대화 엔진(`DialogueProvider`)
-- 물가 낚시(가짜 입질 1~2회 → 진짜 입질 0.9초 타이밍), 도토네 가게 사고팔기, 집 안 가구 배치(놓기·회전·치우기)
-- IndexedDB 자동 저장 + 섬 열쇠/링크 공유(`?key=`, `?share=`, QR 코드) + Cloudflare Worker 세이브 서버 명세(`worker/src/index.ts`)
-- 아이폰 Safari 홈 화면 추가(PWA standalone, landscape, safe-area) 및 PC/모바일 가상 조이스틱·행동 버튼 대응
-데이터(지도·물고기·가구·주민·대사)는 `data/` JSON에만 두고, 세이브 서버 비밀 값은 레포에 넣지 마라.
+- 말랑이 스프라이트는 `public/assets/sprites/mallangi.png` 교체만으로 외형을 바꿀 수 있게 구성(결정 전 임시 젤리 도트)
+- KST(Asia/Seoul) 실시간 기준 아침·낮·저녁·밤 4단계 시간 흐름, KST 05:00 게임 날짜 경계(`04:59 → 전날`, `05:00 → 오늘`), `?debug=1` 1분=1일 빨리감기(날짜 경계 연동)
+- 주민 3명(도토, 소라, 몽이) A* 길찾기 일정 이동 및 `DialogueProvider` 기반 규칙 대화 엔진(3일 반복 금지, `{player}`/`{fish}` 치환)
+- 물가 낚시(가짜 입질 1~2회 → 진짜 입질 0.8초 타이밍, 성공 시 물고기 카드 팝업), 도토네 가게(07~22시, KST 05:00 가구 4종 일일 진열·장기 미접속 갱신), 집 안 가구 배치(놓기·회전·치우기, 초록/빨강 미리보기)
+- IndexedDB 자동 저장 + `migrate.ts` 하위 호환 변환 + 섬 열쇠 `#key=` 해시 공유(읽은 즉시 `history.replaceState` 제거, QR 코드, 서버 미연결 시 열쇠 없는 `?share=` 스냅샷) + Cloudflare Worker 세이브 서버(`worker/src/index.ts`: GET/PUT /save, SHA-256 해시 키, If-Match 409, 64KB 413, 분당 30회 429)
+- 아이폰 Safari 홈 화면 추가(PWA standalone, landscape, safe-area, 첫 터치 오디오 잠금 해제, SW 새 버전 배너) 및 PC/모바일 가상 조이스틱·행동 버튼 대응
+- 데이터(지도·물고기·가구·주민·대사)는 `data/` JSON에만 두고, 세이브 서버 비밀 값과 섬 열쇠는 레포·로그·캡쳐에 남기지 마라.
+- 각 단계 완료 시 `vitest run`, `tsc && vite build`, 실브라우저 캡쳐 및 콘솔 오류 0건 로그를 `docs/portfolio/`에 남겨라.
 ```

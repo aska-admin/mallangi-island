@@ -68,6 +68,24 @@ export function migrateSaveData(raw: unknown): SaveData {
   const obj = raw as Partial<SaveData>;
   const base = createInitialSaveData(obj.player?.name ?? '말랑이');
 
+  const rawResidents = Array.isArray(obj.residents) ? obj.residents : [];
+  const mergedResidents: ResidentState[] = base.residents.map((def) => {
+    const existing = rawResidents.find((r) => r && r.id === def.id);
+    if (!existing) return def;
+    return {
+      id: def.id,
+      friendship:
+        typeof existing.friendship === 'number'
+          ? Math.max(0, Math.min(100, existing.friendship))
+          : 0,
+      mood: existing.mood ?? 'normal',
+      lastTalkedDay: typeof existing.lastTalkedDay === 'string' ? existing.lastTalkedDay : '',
+      recentDialogues: Array.isArray(existing.recentDialogues) ? existing.recentDialogues : [],
+      memory: Array.isArray(existing.memory) ? existing.memory.slice(-10) : [],
+      flags: existing.flags && typeof existing.flags === 'object' ? { ...existing.flags } : {},
+    };
+  });
+
   return {
     schemaVersion: 1,
     rev: typeof obj.rev === 'number' ? obj.rev : 1,
@@ -81,8 +99,11 @@ export function migrateSaveData(raw: unknown): SaveData {
     house: {
       furniture: Array.isArray(obj.house?.furniture) ? obj.house.furniture : [],
     },
-    residents: Array.isArray(obj.residents) && obj.residents.length > 0 ? obj.residents : base.residents,
-    shop: obj.shop && Array.isArray(obj.shop.stock) ? obj.shop : base.shop,
+    residents: mergedResidents,
+    shop:
+      obj.shop && typeof obj.shop.day === 'string' && Array.isArray(obj.shop.stock)
+        ? obj.shop
+        : base.shop,
     log: {
       fishCaught: obj.log?.fishCaught ?? {},
       firstPlayedDay: obj.log?.firstPlayedDay ?? base.log.firstPlayedDay,

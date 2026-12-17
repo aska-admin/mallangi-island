@@ -76,7 +76,12 @@ export default {
         return new Response('Payload Too Large', { status: 413, headers: corsHeaders });
       }
 
-      const incoming = JSON.parse(bodyText) as { rev?: number };
+      let incoming: { rev?: number };
+      try {
+        incoming = JSON.parse(bodyText) as { rev?: number };
+      } catch {
+        return new Response('Invalid JSON', { status: 400, headers: corsHeaders });
+      }
       const existingRaw = await env.ISLAND_SAVES.get(kvKey);
       if (existingRaw) {
         const existing = JSON.parse(existingRaw) as { rev?: number };

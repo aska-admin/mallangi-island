@@ -1,0 +1,68 @@
+﻿# Worker Local Verification Log (wrangler dev --local, 2026-12-17 KST)
+# X-Island-Key values are redacted (<REDACTED>).
+
+=== 1. GET /save (empty) -> 404 ===
+$ curl -i -H "X-Island-Key: <REDACTED>" http://127.0.0.1:8788/save
+HTTP/1.1 404 Not Found
+Content-Length: 9
+Content-Type: text/plain;charset=UTF-8
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Headers: Content-Type, X-Island-Key, If-Match
+Access-Control-Allow-Methods: GET, PUT, OPTIONS
+
+Not Found
+
+=== 2. PUT /save (initial) -> 200 (rev 1 -> 2) ===
+$ curl -i -X PUT -H "Content-Type: application/json" -H "X-Island-Key: <REDACTED>" -H "If-Match: 0" --data-binary @put1.json http://127.0.0.1:8788/save
+HTTP/1.1 200 OK
+Content-Length: 32
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Headers: Content-Type, X-Island-Key, If-Match
+Access-Control-Allow-Methods: GET, PUT, OPTIONS
+
+{"rev":2,"player":{"coins":200}}
+
+=== 3. GET /save (exists) -> 200 ===
+$ curl -i -H "X-Island-Key: <REDACTED>" http://127.0.0.1:8788/save
+HTTP/1.1 200 OK
+Content-Length: 32
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Headers: Content-Type, X-Island-Key, If-Match
+Access-Control-Allow-Methods: GET, PUT, OPTIONS
+
+{"rev":2,"player":{"coins":200}}
+
+=== 4. PUT /save (wrong If-Match: 1 != 2) -> 409 ===
+$ curl -i -X PUT -H "Content-Type: application/json" -H "X-Island-Key: <REDACTED>" -H "If-Match: 1" --data-binary @put2.json http://127.0.0.1:8788/save
+HTTP/1.1 409 Conflict
+Content-Length: 32
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Headers: Content-Type, X-Island-Key, If-Match
+Access-Control-Allow-Methods: GET, PUT, OPTIONS
+
+{"rev":2,"player":{"coins":200}}
+
+=== 5. PUT /save (>64KB payload) -> 413 ===
+$ curl -i -X PUT -H "Content-Type: application/json" -H "X-Island-Key: <REDACTED>" --data-binary @big65k.json http://127.0.0.1:8788/save
+HTTP/1.1 413 Payload Too Large
+Content-Length: 17
+Content-Type: text/plain;charset=UTF-8
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Headers: Content-Type, X-Island-Key, If-Match
+Access-Control-Allow-Methods: GET, PUT, OPTIONS
+
+Payload Too Large
+
+=== 6. Rate limit (31 GET requests/min with same key) -> 1..30=404, 31=429 ===
+1:404 2:404 3:404 4:404 5:404 6:404 7:404 8:404 9:404 10:404 11:404 12:404 13:404 14:404 15:404 16:404 17:404 18:404 19:404 20:404 21:404 22:404 23:404 24:404 25:404 26:404 27:404 28:404 29:404 30:404 31:429
+HTTP/1.1 429 Too Many Requests
+Content-Length: 19
+Content-Type: text/plain;charset=UTF-8
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Headers: Content-Type, X-Island-Key, If-Match
+Access-Control-Allow-Methods: GET, PUT, OPTIONS
+
+Rate Limit Exceeded

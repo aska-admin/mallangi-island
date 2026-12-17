@@ -1,0 +1,91 @@
+{
+  "startedAt": "2026-12-17T07:28:41.053Z",
+  "baseUrl": "http://127.0.0.1:4173",
+  "viewport": "960x540",
+  "checks": {
+    "p1_3_hash_key_scrub": {
+      "cleanUrlAfterInit": true,
+      "hrefAfterInit": "http://127.0.0.1:4173/",
+      "storedKeyPresent": true
+    },
+    "boughtFurniture": "🪑 조개 램프 1×1 · 300 코인 사기",
+    "p1_4_shop_rollover": {
+      "day1Heading": "오늘의 가구 진열 (2026-12-17 · 매일 05:00 갱신)",
+      "day1Stock": [
+        "furn_aquarium",
+        "furn_shell_lamp",
+        "furn_star_rug",
+        "furn_table"
+      ],
+      "day2Heading": "오늘의 가구 진열 (2026-12-18 · 매일 05:00 갱신)",
+      "day2Stock": [
+        "furn_aquarium",
+        "furn_star_rug",
+        "furn_table",
+        "furn_bed"
+      ],
+      "afterPauseHeading": "오늘의 가구 진열 (2026-12-18 · 매일 05:00 갱신)",
+      "stockChanged": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "failedRequestCount": 0,
+      "screenshots": [
+        "C:\\Users\\my_as\\mallangi-island\\docs\\portfolio\\M6\\20261217-1632_M6_shop_day1.png",
+        "C:\\Users\\my_as\\mallangi-island\\docs\\portfolio\\M6\\20261217-1632_M6_shop_day2_rollover.png"
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "step": "M0_title",
+      "path": "C:\\Users\\my_as\\mallangi-island\\docs\\portfolio\\M0\\20261217-1630_M0_title.png"
+    },
+    {
+      "step": "M1_island_walk",
+      "path": "C:\\Users\\my_as\\mallangi-island\\docs\\portfolio\\M1\\20261217-1630_M1_island_walk.png"
+    },
+    {
+      "step": "M4_fishing_fail",
+      "path": "C:\\Users\\my_as\\mallangi-island\\docs\\portfolio\\M4\\20261217-1630_M4_fishing_fail.png",
+      "toast": "너무 빨리 당겨서 물고기가 도망갔어요!"
+    },
+    {
+      "step": "M4_fishing_success",
+      "path": "C:\\Users\\my_as\\mallangi-island\\docs\\portfolio\\M4\\20261217-1630_M4_fishing_success.png",
+      "caughtCount": 4,
+      "firstCard": "🐟 물고기를 낚았어요! 닫기 피라미 크기 14.2cm · 흔함 · 기본 40 코인 햇살이 비치는 맑은 강에서 반짝이며 헤엄친다. 가방에 넣기"
+    },
+    {
+      "step": "M5_dialogue",
+      "path": "C:\\Users\\my_as\\mallangi-island\\docs\\portfolio\\M5\\20261217-1630_M5_dialogue.png",
+      "text": "소라 야호 말랑이! 오늘 파도 소리 진짜 좋지롱! 다음 ▶"
+    },
+    {
+      "step": "M6_shop",
+      "path": "C:\\Users\\my_as\\mallangi-island\\docs\\portfolio\\M6\\20261217-1630_M6_shop.png",
+      "summary": "🏪 도토네 가게 · 🪙 340 나가기 물고기 팔기 팔 수 있는 물고기가 없어요. 오늘의 가구 진열 (2026-12-17 · 매일 05:00 갱신) 🪑 물고기 어항 2×1 · 1200 코인 사기 🪑 조개 램프 1×1 · 300 코인 사기 🪑 별 무늬 러그 2×2 · 500 코인 "
+    },
+    {
+      "step": "M6_house_furniture",
+      "path": "C:\\Users\\my_as\\mallangi-island\\docs\\portfolio\\M6\\20261217-1630_M6_house_furniture.png"
+    },
+    {
+      "step": "M6_shop_day1",
+      "path": "C:\\Users\\my_as\\mallangi-island\\docs\\portfolio\\M6\\20261217-1632_M6_shop_day1.png"
+    },
+    {
+      "step": "M6_shop_day2_rollover",
+      "path": "C:\\Users\\my_as\\mallangi-island\\docs\\portfolio\\M6\\20261217-1632_M6_shop_day2_rollover.png"
+    }
+  ],
+  "consoleSummary": {
+    "totalConsoleEvents": 7,
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0,
+    "failedRequestCount": 0,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": []
+  },
+  "finishedAt": "2026-12-17T07:30:24.596Z"
+}

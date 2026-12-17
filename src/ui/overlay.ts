@@ -2,7 +2,7 @@ import QRCode from 'qrcode';
 import { getSyncApiUrl } from '../save/cloudSync';
 import { encodeShareSnapshot, saveManager } from '../save/saveManager';
 import { gameStore } from '../store/gameStore';
-import type { DialogueChoice, SaveData } from '../store/types';
+import type { DialogueChoice, FishDef, SaveData } from '../store/types';
 import { soundEngine } from '../systems/audio';
 import { getFishById } from '../systems/fishing';
 import { getAllFurniture, getFurnitureById, isShopOpen } from '../systems/shop';
@@ -125,6 +125,9 @@ class UIOverlay {
 
     this.hudEl.querySelector('#btn-bag')?.addEventListener('click', () => this.openInventoryModal());
     this.hudEl.querySelector('#btn-share')?.addEventListener('click', () => this.openShareModal());
+    if (isDebugUrl()) {
+      this.renderDebugBar();
+    }
   }
 
   private renderDebugBar(): void {
@@ -134,8 +137,9 @@ class UIOverlay {
     }
     this.debugBar.className = 'debug-bar interactive';
     const active = isDebugFastForward();
+    const clock = getCurrentGameClock();
     this.debugBar.innerHTML = `
-      <span>DEBUG</span>
+      <span>DEBUG · ${clock.dayKey} ${clock.formattedTime}</span>
       <button class="btn" id="btn-ff" style="padding:3px 8px;font-size:11px;">
         ${active ? '⏩ 빨리감기 중 (1분=1일)' : '▶ 시간 빨리감기'}
       </button>
@@ -145,6 +149,29 @@ class UIOverlay {
       this.renderDebugBar();
       this.renderHud();
     });
+  }
+
+  showFishCard(fish: FishDef, sizeCm: number): void {
+    const rarityLabel =
+      fish.rarity === 'rare' ? '귀함 ★' : fish.rarity === 'uncommon' ? '보통' : '흔함';
+    this.modalRoot.innerHTML = `
+      <div class="modal-backdrop interactive">
+        <div class="modal-card" style="max-width:340px;text-align:center;">
+          <div class="modal-header">
+            <h2 class="modal-title">🐟 물고기를 낚았어요!</h2>
+            <button class="btn" id="btn-close-modal">닫기</button>
+          </div>
+          <div style="font-size:24px;font-weight:800;margin:8px 0;">${fish.name}</div>
+          <div class="item-card-meta" style="margin-bottom:8px;">
+            크기 ${sizeCm}cm · ${rarityLabel} · 기본 ${fish.price} 코인
+          </div>
+          <p style="margin:8px 0 14px;font-size:13px;line-height:1.5;">${fish.description}</p>
+          <button class="btn btn-primary" id="btn-fish-ok">가방에 넣기</button>
+        </div>
+      </div>
+    `;
+    this.modalRoot.querySelector('#btn-close-modal')?.addEventListener('click', () => this.closeModal());
+    this.modalRoot.querySelector('#btn-fish-ok')?.addEventListener('click', () => this.closeModal());
   }
 
   showDialogue(
@@ -294,7 +321,7 @@ class UIOverlay {
             </div>
             <h3 style="margin:6px 0;">물고기 팔기</h3>
             <div class="grid-list">${fishHtml}</div>
-            <h3 style="margin:14px 0 6px;">오늘의 가구 진열</h3>
+            <h3 style="margin:14px 0 6px;">오늘의 가구 진열 (${state.shop.day} · 매일 05:00 갱신)</h3>
             <div class="grid-list">${stockHtml}</div>
           </div>
         </div>
@@ -335,7 +362,7 @@ class UIOverlay {
     const hasServer = Boolean(getSyncApiUrl());
     const baseUrl = window.location.origin + window.location.pathname;
     const shareUrl = hasServer
-      ? `${baseUrl}?key=${encodeURIComponent(key)}`
+      ? `${baseUrl}#key=${encodeURIComponent(key)}`
       : `${baseUrl}?share=${encodeShareSnapshot(state)}`;
 
     this.modalRoot.innerHTML = `

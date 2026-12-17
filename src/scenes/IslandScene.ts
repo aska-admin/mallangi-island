@@ -45,6 +45,7 @@ export class IslandScene extends Phaser.Scene {
   private tintOverlay!: Phaser.GameObjects.Rectangle;
   private lampGlows: Phaser.GameObjects.Arc[] = [];
   private lastTod: TimeOfDay | null = null;
+  private lastDayKey: string | null = null;
 
   private fishingState: FishingState = 'idle';
   private fishingTargetWater: { x: number; y: number; kind: 'river' | 'sea' } | null = null;
@@ -263,6 +264,9 @@ export class IslandScene extends Phaser.Scene {
       this.tintOverlay.setFillStyle(tint.color, tint.alpha);
       const lampAlpha = clock.timeOfDay === 'night' ? 0.25 : 0;
       for (const g of this.lampGlows) g.setAlpha(lampAlpha);
+    }
+    if (clock.dayKey !== this.lastDayKey) {
+      this.lastDayKey = clock.dayKey;
       gameStore.refreshShopIfNewDay(true);
     }
 
@@ -455,6 +459,10 @@ export class IslandScene extends Phaser.Scene {
   }
 
   private updateActionHint(): void {
+    if (this.fishingState === 'real_bite') {
+      uiOverlay.setActionLabel('❗', '지금 당겨!');
+      return;
+    }
     if (this.fishingState !== 'idle') {
       uiOverlay.setActionLabel('🎣', '당기기!');
       return;
@@ -569,7 +577,7 @@ export class IslandScene extends Phaser.Scene {
         this.tweens.add({ targets: this.bobber, y: by + 5, duration: 100, yoyo: true, repeat: 2 });
       }
 
-      const missTimer = this.time.delayedCall(900, () => {
+      const missTimer = this.time.delayedCall(800, () => {
         if (this.fishingState === 'real_bite') {
           this.endFishing('앗, 놓쳐버렸다…');
         }
@@ -587,6 +595,7 @@ export class IslandScene extends Phaser.Scene {
       if (added) {
         soundEngine.playSuccess();
         this.endFishing(`🐟 ${caught.fish.name} (${caught.sizeCm}cm) 낚았다!`);
+        uiOverlay.showFishCard(caught.fish, caught.sizeCm);
       } else {
         this.endFishing('가방이 가득 차서 놓아주었어요…');
       }

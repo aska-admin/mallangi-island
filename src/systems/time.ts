@@ -15,19 +15,18 @@ export interface KstClock {
 
 let debugFastForward = false;
 let debugStartRealMs = 0;
-let debugBaseMinutes = 6 * 60; // 06:00부터 시작
+let debugBaseDateMs = 0;
 
 export function isDebugUrl(): boolean {
   if (typeof window === 'undefined') return false;
   return new URLSearchParams(window.location.search).get('debug') === '1';
 }
 
-export function setDebugFastForward(enabled: boolean): void {
+export function setDebugFastForward(enabled: boolean, baseDate: Date = new Date()): void {
   debugFastForward = enabled;
   if (enabled) {
     debugStartRealMs = Date.now();
-    const now = getKstClockFromDate(new Date());
-    debugBaseMinutes = now.hour * 60 + now.minute;
+    debugBaseDateMs = baseDate.getTime();
   }
 }
 
@@ -112,22 +111,11 @@ export function getKstClockFromDate(date: Date): KstClock {
   };
 }
 
-export function getCurrentGameClock(): KstClock {
-  const base = getKstClockFromDate(new Date());
-  if (!debugFastForward) return base;
+export function getCurrentGameClock(nowMs: number = Date.now()): KstClock {
+  if (!debugFastForward) return getKstClockFromDate(new Date(nowMs));
 
-  // 1분에 하루(1440분) 지나감 -> 1초에 24분
-  const elapsedSec = (Date.now() - debugStartRealMs) / 1000;
-  const totalMinutes = Math.floor(debugBaseMinutes + elapsedSec * 24) % 1440;
-  const hour = Math.floor(totalMinutes / 60);
-  const minute = totalMinutes % 60;
-  const pad = (n: number) => String(n).padStart(2, '0');
-
-  return {
-    ...base,
-    hour,
-    minute,
-    timeOfDay: getTimeOfDayFromHour(hour),
-    formattedTime: `${pad(hour)}:${pad(minute)}`,
-  };
+  // 1분에 하루(1440분) 지나감 -> 1초에 24분(실제 시간 대비 1440배속)
+  const elapsedMs = Math.max(0, nowMs - debugStartRealMs);
+  const simulatedDate = new Date(debugBaseDateMs + elapsedMs * 1440);
+  return getKstClockFromDate(simulatedDate);
 }
