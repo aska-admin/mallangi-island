@@ -1,0 +1,502 @@
+import QRCode from 'qrcode';
+import { getSyncApiUrl } from '../save/cloudSync';
+import { encodeShareSnapshot, saveManager } from '../save/saveManager';
+import { gameStore } from '../store/gameStore';
+import type { DialogueChoice, SaveData } from '../store/types';
+import { soundEngine } from '../systems/audio';
+import { getFishById } from '../systems/fishing';
+import { getAllFurniture, getFurnitureById, isShopOpen } from '../systems/shop';
+import {
+  getCurrentGameClock,
+  getTimeOfDayLabel,
+  isDebugFastForward,
+  isDebugUrl,
+  setDebugFastForward,
+} from '../systems/time';
+
+class UIOverlay {
+  private root: HTMLElement;
+  private hudEl: HTMLDivElement;
+  private actionBtn: HTMLButtonElement;
+  private modalRoot: HTMLDivElement;
+  private dialogueRoot: HTMLDivElement;
+  private furnitureToolbar: HTMLDivElement;
+  private debugBar: HTMLDivElement;
+  private toastEl: HTMLDivElement | null = null;
+  private swBanner: HTMLDivElement | null = null;
+  private clockTimer: number | null = null;
+  private actionHandler: (() => void) | null = null;
+
+  constructor() {
+    this.root = document.getElementById('ui-overlay') as HTMLElement;
+    this.hudEl = document.createElement('div');
+    this.hudEl.className = 'hud-bar';
+
+    this.actionBtn = document.createElement('button');
+    this.actionBtn.className = 'mobile-action-btn interactive';
+    this.actionBtn.innerHTML = '<span>✨</span><span>행동</span>';
+    this.actionBtn.addEventListener('click', () => {
+      soundEngine.unlock();
+      this.actionHandler?.();
+    });
+
+    this.modalRoot = document.createElement('div');
+    this.dialogueRoot = document.createElement('div');
+    this.furnitureToolbar = document.createElement('div');
+    this.debugBar = document.createElement('div');
+
+    this.root.append(
+      this.hudEl,
+      this.actionBtn,
+      this.furnitureToolbar,
+      this.dialogueRoot,
+      this.modalRoot,
+      this.debugBar
+    );
+
+    this.setGameplayVisible(false);
+    gameStore.subscribe(() => this.renderHud());
+  }
+
+  setGameplayVisible(visible: boolean): void {
+    this.hudEl.style.display = visible ? 'flex' : 'none';
+    this.actionBtn.style.display = visible ? 'flex' : 'none';
+    if (visible) {
+      this.renderHud();
+      this.renderDebugBar();
+      if (!this.clockTimer) {
+        this.clockTimer = window.setInterval(() => this.renderHud(), 1000);
+      }
+    }
+  }
+
+  setActionLabel(icon: string, label: string): void {
+    this.actionBtn.innerHTML = `<span style="font-size:20px">${icon}</span><span>${label}</span>`;
+  }
+
+  onAction(handler: () => void): void {
+    this.actionHandler = handler;
+  }
+
+  showToast(message: string, duration = 2200): void {
+    this.toastEl?.remove();
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = message;
+    this.root.appendChild(el);
+    this.toastEl = el;
+    window.setTimeout(() => {
+      if (this.toastEl === el) {
+        el.remove();
+        this.toastEl = null;
+      }
+    }, duration);
+  }
+
+  showUpdateBanner(onReload: () => void): void {
+    this.swBanner?.remove();
+    const el = document.createElement('div');
+    el.className = 'sw-banner interactive';
+    el.innerHTML = `<span>새 버전이 있어요!</span>`;
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-primary';
+    btn.textContent = '새로고침';
+    btn.onclick = onReload;
+    el.appendChild(btn);
+    this.root.appendChild(el);
+    this.swBanner = el;
+  }
+
+  renderHud(): void {
+    const state = gameStore.getState();
+    const clock = getCurrentGameClock();
+    const todLabel = getTimeOfDayLabel(clock.timeOfDay);
+
+    this.hudEl.innerHTML = `
+      <div class="hud-pill interactive">
+        <span>🕒 ${clock.formattedTime} (${todLabel})</span>
+        <span>🪙 ${state.player.coins.toLocaleString()}</span>
+      </div>
+      <div class="hud-actions interactive">
+        <button class="btn" id="btn-bag">🎒 가방 (${state.inventory.length}/20)</button>
+        <button class="btn" id="btn-share">🔗 섬 공유</button>
+      </div>
+    `;
+
+    this.hudEl.querySelector('#btn-bag')?.addEventListener('click', () => this.openInventoryModal());
+    this.hudEl.querySelector('#btn-share')?.addEventListener('click', () => this.openShareModal());
+  }
+
+  private renderDebugBar(): void {
+    if (!isDebugUrl()) {
+      this.debugBar.innerHTML = '';
+      return;
+    }
+    this.debugBar.className = 'debug-bar interactive';
+    const active = isDebugFastForward();
+    this.debugBar.innerHTML = `
+      <span>DEBUG</span>
+      <button class="btn" id="btn-ff" style="padding:3px 8px;font-size:11px;">
+        ${active ? '⏩ 빨리감기 중 (1분=1일)' : '▶ 시간 빨리감기'}
+      </button>
+    `;
+    this.debugBar.querySelector('#btn-ff')?.addEventListener('click', () => {
+      setDebugFastForward(!isDebugFastForward());
+      this.renderDebugBar();
+      this.renderHud();
+    });
+  }
+
+  showDialogue(
+    speaker: string,
+    lines: string[],
+    choices: DialogueChoice[] | undefined,
+    onChoice: (choice?: DialogueChoice) => void
+  ): void {
+    let idx = 0;
+    const render = () => {
+      const isLast = idx >= lines.length - 1;
+      const buttonsHtml =
+        isLast && choices && choices.length > 0
+          ? choices
+              .map(
+                (c, i) =>
+                  `<button class="btn btn-primary" data-choice="${i}">${c.text}</button>`
+              )
+              .join('')
+          : `<button class="btn btn-primary" id="btn-dlg-next">${isLast ? '닫기' : '다음 ▶'}</button>`;
+
+      this.dialogueRoot.innerHTML = `
+        <div class="dialogue-box interactive">
+          <div class="dialogue-speaker">${speaker}</div>
+          <p class="dialogue-text">${lines[idx] ?? ''}</p>
+          <div class="dialogue-choices">${buttonsHtml}</div>
+        </div>
+      `;
+
+      this.dialogueRoot.querySelector('#btn-dlg-next')?.addEventListener('click', () => {
+        if (!isLast) {
+          idx++;
+          render();
+        } else {
+          this.closeDialogue();
+          onChoice(undefined);
+        }
+      });
+
+      this.dialogueRoot.querySelectorAll('[data-choice]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const ci = Number((el as HTMLElement).dataset.choice);
+          this.closeDialogue();
+          onChoice(choices?.[ci]);
+        });
+      });
+    };
+    render();
+  }
+
+  closeDialogue(): void {
+    this.dialogueRoot.innerHTML = '';
+  }
+
+  isModalOpen(): boolean {
+    return this.modalRoot.innerHTML !== '' || this.dialogueRoot.innerHTML !== '';
+  }
+
+  closeModal(): void {
+    this.modalRoot.innerHTML = '';
+  }
+
+  openInventoryModal(): void {
+    const state = gameStore.getState();
+    const cards =
+      state.inventory.length === 0
+        ? `<p style="color:#6f5d51;">가방이 비어 있어요. 강이나 바다에서 낚시를 해보세요!</p>`
+        : state.inventory
+            .map((slot) => {
+              const fish = getFishById(slot.itemId);
+              const furn = getFurnitureById(slot.itemId);
+              const title = fish ? `🐟 ${fish.name}` : furn ? `🪑 ${furn.name}` : slot.itemId;
+              const desc = fish
+                ? `판매가 ${fish.price}코인 · ${fish.description}`
+                : furn
+                ? `${furn.width}×${furn.height} 가구 · ${furn.description}`
+                : '';
+              return `
+                <div class="item-card">
+                  <div class="item-card-title">${title} × ${slot.count}</div>
+                  <div class="item-card-meta">${desc}</div>
+                </div>
+              `;
+            })
+            .join('');
+
+    this.modalRoot.innerHTML = `
+      <div class="modal-backdrop interactive">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 class="modal-title">🎒 가방 (${state.inventory.length}/20)</h2>
+            <button class="btn" id="btn-close-modal">닫기</button>
+          </div>
+          <div class="grid-list">${cards}</div>
+        </div>
+      </div>
+    `;
+    this.modalRoot.querySelector('#btn-close-modal')?.addEventListener('click', () => this.closeModal());
+  }
+
+  openShopModal(): void {
+    gameStore.refreshShopIfNewDay(false);
+    const clock = getCurrentGameClock();
+    if (!isShopOpen(clock.hour)) {
+      this.showToast('도토네 가게는 07:00~22:00에 열려요!');
+      return;
+    }
+
+    const render = () => {
+      const state = gameStore.getState();
+      const fishSlots = state.inventory.filter((s) => Boolean(getFishById(s.itemId)));
+      const fishHtml =
+        fishSlots.length === 0
+          ? `<p class="item-card-meta">팔 수 있는 물고기가 없어요.</p>`
+          : fishSlots
+              .map((s) => {
+                const f = getFishById(s.itemId)!;
+                return `
+                  <div class="item-card">
+                    <div class="item-card-title">🐟 ${f.name} × ${s.count}</div>
+                    <div class="item-card-meta">기본 ${f.price} 코인</div>
+                    <button class="btn btn-accent" data-sell="${f.id}">1마리 팔기</button>
+                  </div>
+                `;
+              })
+              .join('');
+
+      const stockHtml = state.shop.stock
+        .map((id) => {
+          const furn = getFurnitureById(id) ?? getAllFurniture()[0];
+          return `
+            <div class="item-card">
+              <div class="item-card-title">🪑 ${furn.name}</div>
+              <div class="item-card-meta">${furn.width}×${furn.height} · ${furn.price ?? 0} 코인</div>
+              <button class="btn btn-primary" data-buy="${furn.id}">사기</button>
+            </div>
+          `;
+        })
+        .join('');
+
+      this.modalRoot.innerHTML = `
+        <div class="modal-backdrop interactive">
+          <div class="modal-card">
+            <div class="modal-header">
+              <h2 class="modal-title">🏪 도토네 가게 · 🪙 ${state.player.coins.toLocaleString()}</h2>
+              <button class="btn" id="btn-close-modal">나가기</button>
+            </div>
+            <h3 style="margin:6px 0;">물고기 팔기</h3>
+            <div class="grid-list">${fishHtml}</div>
+            <h3 style="margin:14px 0 6px;">오늘의 가구 진열</h3>
+            <div class="grid-list">${stockHtml}</div>
+          </div>
+        </div>
+      `;
+
+      this.modalRoot.querySelector('#btn-close-modal')?.addEventListener('click', () => this.closeModal());
+      this.modalRoot.querySelectorAll('[data-sell]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const id = (el as HTMLElement).dataset.sell!;
+          const res = gameStore.sellFish(id);
+          if (res.ok) {
+            soundEngine.playCoin();
+            this.showToast(`+${res.earned} 말랑 코인!`);
+            render();
+          }
+        });
+      });
+      this.modalRoot.querySelectorAll('[data-buy]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const id = (el as HTMLElement).dataset.buy!;
+          const res = gameStore.buyFurniture(id);
+          if (res.ok) {
+            soundEngine.playCoin();
+            this.showToast('가구를 샀어요! 집 안에서 배치해 보세요.');
+            render();
+          } else {
+            this.showToast(res.reason ?? '구매할 수 없어요.');
+          }
+        });
+      });
+    };
+    render();
+  }
+
+  openShareModal(): void {
+    const state = gameStore.getState();
+    const key = gameStore.getIslandKey();
+    const hasServer = Boolean(getSyncApiUrl());
+    const baseUrl = window.location.origin + window.location.pathname;
+    const shareUrl = hasServer
+      ? `${baseUrl}?key=${encodeURIComponent(key)}`
+      : `${baseUrl}?share=${encodeShareSnapshot(state)}`;
+
+    this.modalRoot.innerHTML = `
+      <div class="modal-backdrop interactive">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 class="modal-title">🔗 섬 공유 & 이어하기</h2>
+            <button class="btn" id="btn-close-modal">닫기</button>
+          </div>
+          <p class="item-card-meta">비밀번호처럼 보관하세요. 링크나 섬 열쇠로 다른 기기에서 같은 섬을 이어서 플레이할 수 있어요.</p>
+          <div style="margin:10px 0;">
+            <label style="font-size:12px;font-weight:700;">내 섬 열쇠</label>
+            <input class="input-field" readonly value="${key}" id="island-key-view" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="btn btn-primary" id="btn-copy-link">🔗 공유 링크 복사</button>
+            <button class="btn" id="btn-native-share">📤 기기 공유</button>
+            <button class="btn" id="btn-toggle-sound">${state.settings.sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'}</button>
+          </div>
+          <div style="display:flex;justify-content:center;margin:10px 0;">
+            <canvas id="share-qr-canvas"></canvas>
+          </div>
+          <hr style="border:none;border-top:1px solid #ebd9c0;margin:12px 0;" />
+          <label style="font-size:12px;font-weight:700;">다른 기기 섬 열쇠로 불러오기</label>
+          <div style="display:flex;gap:6px;margin-top:4px;">
+            <input class="input-field" placeholder="예: star-mint-cloud-wave-shell-moon" id="input-load-key" />
+            <button class="btn btn-accent" id="btn-load-key">불러오기</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const qrCanvas = this.modalRoot.querySelector('#share-qr-canvas') as HTMLCanvasElement | null;
+    if (qrCanvas) {
+      void QRCode.toCanvas(qrCanvas, shareUrl, { width: 150, margin: 1 }).catch(() => {});
+    }
+
+    this.modalRoot.querySelector('#btn-close-modal')?.addEventListener('click', () => this.closeModal());
+    this.modalRoot.querySelector('#btn-copy-link')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        this.showToast('공유 링크를 복사했어요!');
+      } catch {
+        this.showToast('복사 권한이 없어 직접 복사해 주세요.');
+      }
+    });
+    this.modalRoot.querySelector('#btn-native-share')?.addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: '말랑이 섬', text: '내 말랑이 섬에 놀러와!', url: shareUrl });
+        } catch {
+          // cancelled
+        }
+      } else {
+        this.showToast('이 브라우저에서는 공유 링크 복사를 이용해 주세요.');
+      }
+    });
+    this.modalRoot.querySelector('#btn-toggle-sound')?.addEventListener('click', () => {
+      const next = !gameStore.getState().settings.sound;
+      gameStore.setSoundEnabled(next);
+      soundEngine.setEnabled(next);
+      this.openShareModal();
+    });
+    this.modalRoot.querySelector('#btn-load-key')?.addEventListener('click', async () => {
+      const input = (this.modalRoot.querySelector('#input-load-key') as HTMLInputElement).value.trim();
+      if (!input) return;
+      const res = await saveManager.loadFromCloudWithKey(input);
+      if (res.status === 'ok') {
+        gameStore.setIslandKey(input);
+        gameStore.replaceState(res.save, true);
+        this.showToast('섬 데이터를 불러왔어요!');
+        this.closeModal();
+      } else if (res.status === 'unconfigured') {
+        this.showToast('세이브 서버가 연결되지 않았어요. 공유 링크를 사용해 주세요.');
+      } else {
+        this.showToast('해당 섬 열쇠를 찾을 수 없어요.');
+      }
+    });
+  }
+
+  openConflictModal(local: SaveData, remote: SaveData): void {
+    const localFurn = local.house.furniture.length;
+    const remoteFurn = remote.house.furniture.length;
+    this.modalRoot.innerHTML = `
+      <div class="modal-backdrop interactive">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 class="modal-title">⚠️ 세이브 충돌</h2>
+          </div>
+          <p class="item-card-meta">두 기기에서 동시에 저장되었어요. 유지할 섬을 골라주세요.</p>
+          <div class="grid-list" style="margin-top:10px;">
+            <div class="item-card">
+              <div class="item-card-title">이 기기 (rev ${local.rev})</div>
+              <div class="item-card-meta">🪙 ${local.player.coins} · 🪑 ${localFurn}개</div>
+              <div class="item-card-meta">${local.savedAt.slice(0, 16)}</div>
+              <button class="btn btn-primary" id="btn-keep-local">이 기기 유지</button>
+            </div>
+            <div class="item-card">
+              <div class="item-card-title">서버 (rev ${remote.rev})</div>
+              <div class="item-card-meta">🪙 ${remote.player.coins} · 🪑 ${remoteFurn}개</div>
+              <div class="item-card-meta">${remote.savedAt.slice(0, 16)}</div>
+              <button class="btn btn-accent" id="btn-keep-remote">서버 불러오기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    this.modalRoot.querySelector('#btn-keep-local')?.addEventListener('click', () => {
+      saveManager.markRemoteAccepted(remote);
+      void saveManager.syncToCloud(local);
+      this.closeModal();
+    });
+    this.modalRoot.querySelector('#btn-keep-remote')?.addEventListener('click', () => {
+      gameStore.replaceState(remote, true);
+      this.closeModal();
+    });
+  }
+
+  setFurnitureToolbar(
+    visible: boolean,
+    opts?: {
+      selectedItemId: string | null;
+      rot: 0 | 1 | 2 | 3;
+      onSelectItem: (itemId: string | null) => void;
+      onRotate: () => void;
+      onExitHouse: () => void;
+    }
+  ): void {
+    if (!visible || !opts) {
+      this.furnitureToolbar.innerHTML = '';
+      this.furnitureToolbar.className = '';
+      return;
+    }
+
+    const state = gameStore.getState();
+    const furnItems = state.inventory.filter((s) => Boolean(getFurnitureById(s.itemId)));
+    const buttons = furnItems
+      .map((s) => {
+        const def = getFurnitureById(s.itemId)!;
+        const active = opts.selectedItemId === s.itemId ? 'btn-primary' : '';
+        return `<button class="btn ${active}" data-pick-furn="${s.itemId}">${def.name}(${s.count})</button>`;
+      })
+      .join('');
+
+    this.furnitureToolbar.className = 'furniture-toolbar interactive';
+    this.furnitureToolbar.innerHTML = `
+      ${buttons || '<span class="item-card-meta">가방에 가구가 없어요</span>'}
+      <button class="btn btn-accent" id="btn-rot-furn">🔄 회전 (${opts.rot * 90}°)</button>
+      <button class="btn btn-pink" id="btn-exit-house">🚪 나가기</button>
+    `;
+
+    this.furnitureToolbar.querySelectorAll('[data-pick-furn]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = (el as HTMLElement).dataset.pickFurn!;
+        opts.onSelectItem(opts.selectedItemId === id ? null : id);
+      });
+    });
+    this.furnitureToolbar.querySelector('#btn-rot-furn')?.addEventListener('click', opts.onRotate);
+    this.furnitureToolbar.querySelector('#btn-exit-house')?.addEventListener('click', opts.onExitHouse);
+  }
+}
+
+export const uiOverlay = new UIOverlay();

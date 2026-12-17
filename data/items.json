@@ -1,0 +1,160 @@
+{
+  "startingCoins": 200,
+  "maxInventorySlots": 20,
+  "fish": [
+    {
+      "id": "fish_crucian",
+      "name": "붕어",
+      "location": "river",
+      "times": ["morning", "day", "evening", "night"],
+      "rarity": "common",
+      "price": 30,
+      "sizeCm": [14, 24],
+      "description": "잔잔한 강물에서 언제든 만날 수 있는 친숙한 물고기."
+    },
+    {
+      "id": "fish_minnow",
+      "name": "피라미",
+      "location": "river",
+      "times": ["morning", "day"],
+      "rarity": "common",
+      "price": 40,
+      "sizeCm": [9, 15],
+      "description": "햇살이 비치는 맑은 강에서 반짝이며 헤엄친다."
+    },
+    {
+      "id": "fish_catfish",
+      "name": "메기",
+      "location": "river",
+      "times": ["evening", "night"],
+      "rarity": "uncommon",
+      "price": 150,
+      "sizeCm": [35, 58],
+      "description": "긴 수염을 흔들며 어두워진 강바닥을 누빈다."
+    },
+    {
+      "id": "fish_sweetfish",
+      "name": "은어",
+      "location": "river",
+      "times": ["morning"],
+      "rarity": "rare",
+      "price": 600,
+      "sizeCm": [18, 28],
+      "description": "이른 아침 맑은 물에서만 모습을 비추는 귀한 물고기."
+    },
+    {
+      "id": "fish_horsemackerel",
+      "name": "전갱이",
+      "location": "sea",
+      "times": ["morning", "day", "evening", "night"],
+      "rarity": "common",
+      "price": 50,
+      "sizeCm": [16, 27],
+      "description": "바닷가 방파제 근처에서 무리 지어 다닌다."
+    },
+    {
+      "id": "fish_mackerel",
+      "name": "고등어",
+      "location": "sea",
+      "times": ["day"],
+      "rarity": "uncommon",
+      "price": 120,
+      "sizeCm": [28, 42],
+      "description": "등에 푸른 물결 무늬가 선명한 한낮의 바다 손님."
+    },
+    {
+      "id": "fish_octopus",
+      "name": "문어",
+      "location": "sea",
+      "times": ["night"],
+      "rarity": "uncommon",
+      "price": 200,
+      "sizeCm": [30, 60],
+      "description": "밤바다 바위 틈에서 조용히 다리를 뻗는다."
+    },
+    {
+      "id": "fish_moon_jellyfish",
+      "name": "달빛 해파리",
+      "location": "sea",
+      "times": ["night"],
+      "rarity": "rare",
+      "price": 900,
+      "sizeCm": [20, 35],
+      "description": "달빛을 머금고 은은하게 빛나는 신비로운 해파리."
+    }
+  ],
+  "furniture": [
+    {
+      "id": "furn_chair",
+      "name": "나무 의자",
+      "width": 1,
+      "height": 1,
+      "price": 120,
+      "color": "#c98b55",
+      "description": "따뜻한 원목으로 만든 아담한 의자."
+    },
+    {
+      "id": "furn_plant",
+      "name": "작은 화분",
+      "width": 1,
+      "height": 1,
+      "price": 80,
+      "color": "#7ec487",
+      "description": "싱그러운 잎이 돋아난 작은 화분."
+    },
+    {
+      "id": "furn_shell_lamp",
+      "name": "조개 램프",
+      "width": 1,
+      "height": 1,
+      "price": 300,
+      "color": "#f6c9d7",
+      "description": "은은한 분홍빛을 내는 조개 모양 램프."
+    },
+    {
+      "id": "furn_bed",
+      "name": "침대",
+      "width": 2,
+      "height": 2,
+      "price": 800,
+      "color": "#90c8e8",
+      "description": "푹신한 구름 이불이 덮인 편안한 침대."
+    },
+    {
+      "id": "furn_table",
+      "name": "나무 탁자",
+      "width": 2,
+      "height": 1,
+      "price": 400,
+      "color": "#b97a45",
+      "description": "차 한 잔 올려두기 좋은 널찍한 탁자."
+    },
+    {
+      "id": "furn_aquarium",
+      "name": "물고기 어항",
+      "width": 2,
+      "height": 1,
+      "price": 1200,
+      "color": "#6bc6e5",
+      "description": "작은 물고기가 헤엄치는 투명한 어항."
+    },
+    {
+      "id": "furn_star_rug",
+      "name": "별 무늬 러그",
+      "width": 2,
+      "height": 2,
+      "price": 500,
+      "color": "#f4d47c",
+      "description": "밤하늘의 별이 수놓아진 부드러운 러그."
+    },
+    {
+      "id": "furn_mong_painting",
+      "name": "몽이의 그림",
+      "width": 1,
+      "height": 1,
+      "price": null,
+      "color": "#d5b4f0",
+      "description": "몽이가 직접 그려 선물해 준 따뜻한 섬 풍경 그림."
+    }
+  ]
+}

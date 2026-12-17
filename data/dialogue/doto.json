@@ -1,0 +1,116 @@
+[
+  {
+    "id": "doto_first_sale_celebrate",
+    "when": { "memory": "sold", "notFlag": "doto_first_sale_done" },
+    "priority": 100,
+    "lines": [
+      "어머, {player}님! 방금 첫 물고기를 파셨군요!",
+      "축하드려요, 손님! 기념으로 장사에 도움이 되는 작은 팁을 드릴게요. 친해지면 매입가도 조금씩 올려드려요!"
+    ],
+    "choices": [
+      { "text": "고마워, 도토!", "effect": { "friendship": 5, "flag": "doto_first_sale_done" } }
+    ]
+  },
+  {
+    "id": "doto_shop_open_greet",
+    "when": { "timeOfDay": ["morning", "day", "evening"], "shopOpen": true },
+    "priority": 50,
+    "lines": [
+      "어서 오세요, {player}님! 오늘 들어온 가구들 한번 구경해 보실래요?",
+      "물고기도 언제든 제값에 사드려요, 손님!"
+    ],
+    "choices": [
+      { "text": "가게 열기", "effect": { "openShop": true } },
+      { "text": "인사만 할게", "effect": { "friendship": 1 } }
+    ]
+  },
+  {
+    "id": "doto_morning_1",
+    "when": { "timeOfDay": ["morning"] },
+    "priority": 15,
+    "lines": [
+      "좋은 아침이에요, 손님! 새벽 5시에 가게 물건을 새로 들여놨답니다.",
+      "오늘은 어떤 멋진 가구가 기다리고 있을까요?"
+    ]
+  },
+  {
+    "id": "doto_day_1",
+    "when": { "timeOfDay": ["day"] },
+    "priority": 15,
+    "lines": [
+      "한낮 햇살이 따뜻해서 가게 앞 쓸기가 딱 좋아요, 손님!",
+      "강이나 바다에서 잡은 물고기가 있으면 가져와 주세요."
+    ]
+  },
+  {
+    "id": "doto_evening_1",
+    "when": { "timeOfDay": ["evening"] },
+    "priority": 15,
+    "lines": [
+      "노을이 예쁘네요, 손님! 가게는 밤 10시까지 열려 있어요.",
+      "저녁에만 잡히는 물고기도 있다던데, 혹시 보셨나요?"
+    ]
+  },
+  {
+    "id": "doto_night_closed",
+    "when": { "timeOfDay": ["night"], "shopOpen": false },
+    "priority": 40,
+    "lines": [
+      "후아… 오늘 영업은 22시에 마감했어요, 손님.",
+      "내일 아침 7시에 다시 문을 열 테니 편히 쉬세요!"
+    ]
+  },
+  {
+    "id": "doto_friend_rare_fish",
+    "when": { "friendshipMin": 20, "memory": "caught_fish:rare" },
+    "priority": 35,
+    "lines": [
+      "{player}님! 방금 엄청 귀한 {fish} 잡으셨다면서요?!",
+      "와아… 역시 낚시 실력이 남다르세요, 손님!"
+    ]
+  },
+  {
+    "id": "doto_bestie_gift",
+    "when": { "friendshipMin": 50, "notFlag": "doto_bestie_bonus_today" },
+    "priority": 60,
+    "lines": [
+      "{player}님, 이제 우리 단짝이죠? 늘 가게에 와 주셔서 정말 고마워요!",
+      "오늘은 특별히 물고기 매입 보너스를 듬뿍 챙겨드릴게요, 손님!"
+    ],
+    "choices": [
+      { "text": "고마워!", "effect": { "friendship": 3, "coins": 50, "flag": "doto_bestie_bonus_today" } }
+    ]
+  },
+  {
+    "id": "doto_daily_1",
+    "when": {},
+    "priority": 5,
+    "lines": [
+      "도토리처럼 동글동글 알찬 하루 보내세요, 손님!"
+    ]
+  },
+  {
+    "id": "doto_daily_2",
+    "when": {},
+    "priority": 5,
+    "lines": [
+      "집 안에 가구를 놓으면 분위기가 확 살아난대요, 손님!"
+    ]
+  },
+  {
+    "id": "doto_daily_3",
+    "when": {},
+    "priority": 5,
+    "lines": [
+      "가방이 가득 차면 저한테 물고기를 파시면 코인이 쏠쏠해요!"
+    ]
+  },
+  {
+    "id": "doto_daily_4",
+    "when": {},
+    "priority": 5,
+    "lines": [
+      "섬 열쇠는 다른 기기에서도 같은 섬을 열 수 있는 소중한 열쇠예요, 손님!"
+    ]
+  }
+]

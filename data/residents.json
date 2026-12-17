@@ -1,0 +1,47 @@
+[
+  {
+    "id": "doto",
+    "name": "도토",
+    "species": "다람쥐",
+    "role": "가게 주인",
+    "catchphrase": "~해요, 손님!",
+    "color": "#d9884e",
+    "accentColor": "#f4c95d",
+    "schedule": {
+      "morning": { "x": 33, "y": 14, "label": "도토네 가게 앞" },
+      "day": { "x": 34, "y": 14, "label": "도토네 가게" },
+      "evening": { "x": 33, "y": 15, "label": "가게 앞 마당" },
+      "night": { "x": 33, "y": 14, "label": "집·가게 앞" }
+    }
+  },
+  {
+    "id": "sora",
+    "name": "소라",
+    "species": "수달",
+    "role": "바다 좋아하는 친구",
+    "catchphrase": "~지롱!",
+    "color": "#6aa9d9",
+    "accentColor": "#fff3b0",
+    "schedule": {
+      "morning": { "x": 16, "y": 30, "label": "남쪽 해변" },
+      "day": { "x": 24, "y": 19, "label": "광장" },
+      "evening": { "x": 18, "y": 21, "label": "강가 산책로" },
+      "night": { "x": 10, "y": 14, "label": "소라 집 앞" }
+    }
+  },
+  {
+    "id": "mong",
+    "name": "몽이",
+    "species": "양",
+    "role": "잠꾸러기 예술가",
+    "catchphrase": "음… ~인 것 같아…",
+    "color": "#f3e8f8",
+    "accentColor": "#d5b4f0",
+    "schedule": {
+      "morning": { "x": 38, "y": 24, "label": "몽이 집 앞" },
+      "day": { "x": 23, "y": 17, "label": "광장 큰 나무 밑" },
+      "evening": { "x": 26, "y": 18, "label": "광장" },
+      "night": { "x": 30, "y": 30, "label": "밤 해변 별자리 자리" }
+    }
+  }
+]

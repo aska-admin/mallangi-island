@@ -1,0 +1,10 @@
+{
+  "width": 8,
+  "height": 6,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "door": {
+    "x": 3,
+    "y": 5
+  }
+}

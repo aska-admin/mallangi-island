@@ -1,0 +1,89 @@
+[
+  {
+    "id": "mong_furniture_5_event",
+    "when": { "minPlacedFurniture": 5, "notFlag": "mong_house_visit_done" },
+    "priority": 100,
+    "lines": [
+      "음… {player}, 네 집에 가구가 벌써 다섯 개나 놓였다고 들었어…",
+      "아까 몰래 구경했는데, 정말 포근하고 예쁜 방인 것 같아… 고마워서 내가 그린 그림을 선물할게."
+    ],
+    "choices": [
+      {
+        "text": "우와, 고마워 몽이!",
+        "effect": { "friendship": 10, "giveItem": "furn_mong_painting", "flag": "mong_house_visit_done" }
+      }
+    ]
+  },
+  {
+    "id": "mong_morning_1",
+    "when": { "timeOfDay": ["morning"] },
+    "priority": 18,
+    "lines": [
+      "흐암… 아직 조금 졸린 것 같아… 구름이 양털처럼 폭신하네…"
+    ]
+  },
+  {
+    "id": "mong_day_1",
+    "when": { "timeOfDay": ["day"] },
+    "priority": 18,
+    "lines": [
+      "광장 큰 나무 밑은 바람이 솔솔 불어서 스케치하기 좋은 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_evening_1",
+    "when": { "timeOfDay": ["evening"] },
+    "priority": 18,
+    "lines": [
+      "분홍빛 노을 색깔을 팔레트에 다 담을 수 있으면 좋을 텐데…"
+    ]
+  },
+  {
+    "id": "mong_night_1",
+    "when": { "timeOfDay": ["night"] },
+    "priority": 20,
+    "lines": [
+      "밤 해변에서 별을 보고 있으면… 마음속 파도도 조용해지는 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_friend_1",
+    "when": { "friendshipMin": 20 },
+    "priority": 24,
+    "lines": [
+      "음… {player}는 색깔로 치면 따뜻한 크림색 같은 친구인 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_bestie_1",
+    "when": { "friendshipMin": 50 },
+    "priority": 32,
+    "lines": [
+      "언제든 내 옆에 앉아도 돼, {player}… 같이 말없이 구름만 봐도 좋은 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_daily_1",
+    "when": {},
+    "priority": 5,
+    "lines": [
+      "가구를 하나씩 놓다 보면 집이 나만의 작은 미술관이 되는 것 같아…"
+    ]
+  },
+  {
+    "id": "mong_daily_2",
+    "when": {},
+    "priority": 5,
+    "lines": [
+      "밤바다에 달빛 해파리가 뜬다는 소문을 들었어… 꼭 보고 싶다…"
+    ]
+  },
+  {
+    "id": "mong_daily_3",
+    "when": {},
+    "priority": 5,
+    "lines": [
+      "음… 오늘은 바람 냄새가 달콤한 것 같아…"
+    ]
+  }
+]

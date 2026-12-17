@@ -1,0 +1,109 @@
+[
+  {
+    "id": "sora_duel_offer",
+    "when": { "notFlag": "sora_duel_today" },
+    "priority": 45,
+    "lines": [
+      "야호 {player}! 오늘 파도 소리 진짜 좋지롱!",
+      "우리 오늘 누가 더 멋진 물고기를 잡나 낚시 대결할래?!"
+    ],
+    "choices": [
+      { "text": "좋아, 대결!", "effect": { "friendship": 3, "flag": "sora_duel_today" } },
+      { "text": "나중에 할래", "effect": { "friendship": 1 } }
+    ]
+  },
+  {
+    "id": "sora_duel_after_fish",
+    "when": { "flag": "sora_duel_today", "memory": "caught_fish" },
+    "priority": 55,
+    "lines": [
+      "오옷! {player}, 방금 {fish} 잡았구나!",
+      "대결 열기가 후끈하네! 나도 질 수 없지롱!"
+    ],
+    "choices": [
+      { "text": "다음엔 더 큰 거 잡을게!", "effect": { "friendship": 2 } }
+    ]
+  },
+  {
+    "id": "sora_night_fish_brag",
+    "when": { "timeOfDay": ["night"], "friendshipMin": 20, "memory": "caught_fish:rare" },
+    "priority": 60,
+    "lines": [
+      "어? {player}, 밤에 {fish} 잡았다며? 대박이지롱!",
+      "나도 오늘 밤에 꼭 잡을 거야. 바다의 왕은 나야!"
+    ]
+  },
+  {
+    "id": "sora_morning_1",
+    "when": { "timeOfDay": ["morning"] },
+    "priority": 18,
+    "lines": [
+      "아침 바다 냄새 최고지롱! 찌 던지기 딱 좋은 날씨야!"
+    ]
+  },
+  {
+    "id": "sora_day_1",
+    "when": { "timeOfDay": ["day"] },
+    "priority": 18,
+    "lines": [
+      "광장 나무 그늘 아래 있으니까 시원하고 좋지롱~",
+      "바닷가에는 낮에 고등어가 자주 나온대!"
+    ]
+  },
+  {
+    "id": "sora_evening_1",
+    "when": { "timeOfDay": ["evening"] },
+    "priority": 18,
+    "lines": [
+      "강물이 노을빛으로 물드는 거 봐! 저녁엔 메기가 움직이기 시작하지롱!"
+    ]
+  },
+  {
+    "id": "sora_night_1",
+    "when": { "timeOfDay": ["night"] },
+    "priority": 18,
+    "lines": [
+      "밤에는 바다에서 문어나 달빛 해파리가 나온대! 안 자고 기다려 볼까?"
+    ]
+  },
+  {
+    "id": "sora_friend_1",
+    "when": { "friendshipMin": 20 },
+    "priority": 22,
+    "lines": [
+      "{player}, 너랑 같이 섬을 걸으면 시간이 금방 가지롱!"
+    ]
+  },
+  {
+    "id": "sora_bestie_1",
+    "when": { "friendshipMin": 50 },
+    "priority": 30,
+    "lines": [
+      "우리 진짜 단짝 수달·말랑이 콤비지롱! 앞으로도 매일 놀자!"
+    ]
+  },
+  {
+    "id": "sora_daily_1",
+    "when": {},
+    "priority": 5,
+    "lines": [
+      "낚시는 타이밍이야! 물결이 크게 출렁일 때 딱 눌러야 하지롱!"
+    ]
+  },
+  {
+    "id": "sora_daily_2",
+    "when": {},
+    "priority": 5,
+    "lines": [
+      "가짜 입질에 속으면 물고기가 도망가버려… 조심해!"
+    ]
+  },
+  {
+    "id": "sora_daily_3",
+    "when": {},
+    "priority": 5,
+    "lines": [
+      "수영하고 싶을 땐 역시 남쪽 해변이 최고지롱!"
+    ]
+  }
+]
