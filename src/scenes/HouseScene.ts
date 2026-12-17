@@ -13,6 +13,15 @@ import { getFurnitureById } from '../systems/shop';
 import { uiOverlay } from '../ui/overlay';
 
 const ROOM_TILE = 24;
+const HOUSE_LABEL_DEPTH = 20;
+const HOUSE_LABEL_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
+  fontSize: '11px',
+  fontFamily: '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
+  color: '#2b211c',
+  backgroundColor: '#fff9ef',
+  padding: { x: 3, y: 1 },
+  resolution: 1,
+};
 
 export class HouseScene extends Phaser.Scene {
   private originX = 0;
@@ -57,12 +66,20 @@ export class HouseScene extends Phaser.Scene {
 
     this.add
       .text(
-        this.originX + HOUSE_DOOR.x * ROOM_TILE + ROOM_TILE / 2,
-        this.originY + HOUSE_DOOR.y * ROOM_TILE + ROOM_TILE / 2,
+        Math.round(this.originX + HOUSE_DOOR.x * ROOM_TILE + ROOM_TILE / 2),
+        Math.round(this.originY + HOUSE_DOOR.y * ROOM_TILE + ROOM_TILE / 2),
         '문',
-        { fontSize: '9px', color: '#fff9ef', fontStyle: 'bold' }
+        {
+          fontSize: '11px',
+          fontFamily: '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
+          color: '#fff9ef',
+          fontStyle: 'bold',
+          resolution: 1,
+        }
       )
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setScale(1)
+      .setDepth(HOUSE_LABEL_DEPTH);
 
     this.furnitureLayer = this.add.group();
     this.previewRect = this.add.rectangle(0, 0, ROOM_TILE, ROOM_TILE, 0x66bb6a, 0.45).setVisible(false).setDepth(10);
@@ -151,14 +168,10 @@ export class HouseScene extends Phaser.Scene {
     const py = this.originY + 4 * ROOM_TILE + ROOM_TILE / 2;
     this.visitorSprite = this.add.image(px, py, 'char_mong').setScale(1.4).setDepth(7);
     this.visitorLabel = this.add
-      .text(px, py - 16, '몽이', {
-        fontSize: '8px',
-        color: '#3c2f27',
-        backgroundColor: '#fff9efee',
-        padding: { x: 3, y: 1 },
-      })
+      .text(Math.round(px), Math.round(py - 18), '몽이', HOUSE_LABEL_STYLE)
       .setOrigin(0.5)
-      .setDepth(8);
+      .setScale(1)
+      .setDepth(HOUSE_LABEL_DEPTH + 1);
   }
 
   private async runMongHouseVisit(): Promise<void> {
@@ -279,14 +292,10 @@ export class HouseScene extends Phaser.Scene {
         .setStrokeStyle(2, 0x3c2f27)
         .setDepth(4);
       const label = this.add
-        .text(px, py, def.name.slice(0, 4), {
-          fontSize: '7px',
-          color: '#3c2f27',
-          fontStyle: 'bold',
-          backgroundColor: '#fff9efaa',
-        })
+        .text(Math.round(px), Math.round(py), def.name, HOUSE_LABEL_STYLE)
         .setOrigin(0.5)
-        .setDepth(5);
+        .setScale(1)
+        .setDepth(HOUSE_LABEL_DEPTH);
       this.furnitureLayer.addMultiple([rect, label]);
     }
   }

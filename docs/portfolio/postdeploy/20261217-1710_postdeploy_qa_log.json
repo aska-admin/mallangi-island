@@ -1,0 +1,98 @@
+{
+  "timestampKst": "2026-12-17 17:11:20",
+  "prodUrl": "https://mallangi-island.mallangi-island.workers.dev",
+  "sessions": {
+    "prod_main": {
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "failedRequestCount": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "shareUrlStartsWithHashKey": true,
+      "shareUrlHasQueryKey": false,
+      "copiedShareUrlRedacted": "https://mallangi-island.mallangi-island.workers.dev/#key=<REDACTED>",
+      "shareLinkFormatText": "공유 링크 형식: https://mallangi-island.mallangi-island.workers.dev/#key=•••••• (열면 주소창에서 열쇠 자동 제거)"
+    },
+    "prod_hashkey": {
+      "navigatedUrl": "https://mallangi-island.mallangi-island.workers.dev/#key=<REDACTED>",
+      "seedPutStatus": 200,
+      "hrefAfterInit": "https://mallangi-island.mallangi-island.workers.dev/",
+      "hashAfterInit": "",
+      "searchAfterInit": "",
+      "storedKeyMatched": true,
+      "toastText": "공유된 섬 데이터를 불러왔어요!",
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "failedRequestCount": 0,
+      "saveRequests": [
+        {
+          "method": "GET",
+          "url": "https://mallangi-island-save.mallangi-island.workers.dev/save",
+          "status": 200,
+          "acao": "https://mallangi-island.mallangi-island.workers.dev"
+        }
+      ]
+    },
+    "prod_debug_house": {
+      "realBefore": {
+        "coins": 777,
+        "shopDay": "2026-12-17",
+        "soraDaily": {
+          "sentinel_today": true
+        }
+      },
+      "realAfter": {
+        "coins": 777,
+        "shopDay": "2026-12-17",
+        "soraDaily": {
+          "sentinel_today": true
+        },
+        "debugSlotExists": true
+      },
+      "realSaveUntouched": true,
+      "cloudSaveCallsInDebug": 0,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "failedRequestCount": 0
+    },
+    "local_offline_sw": {
+      "swInfo1": {
+        "supported": true,
+        "activeState": "activated",
+        "scope": "http://127.0.0.1:4173/",
+        "cacheNames": [
+          "workbox-precache-v2-http://127.0.0.1:4173/"
+        ]
+      },
+      "swControlled": true,
+      "offlineTitleLoaded": {
+        "onLine": false,
+        "hasCanvas": true,
+        "swControlled": true
+      },
+      "logsWhileOffline": [
+        "[CloudSync] offline - queued rev=1 for online retry",
+        "[CloudSync] offline - queued rev=2 for online retry"
+      ],
+      "allCloudSyncLogs": [
+        "[CloudSync] offline - queued rev=1 for online retry",
+        "[CloudSync] offline - queued rev=2 for online retry",
+        "[CloudSync] online restored - retrying backup (rev=2)",
+        "[CloudSync] online retry succeeded (rev=3)"
+      ],
+      "putResponsesAfterOnline": [
+        {
+          "method": "PUT",
+          "url": "https://mallangi-island-save.mallangi-island.workers.dev/save",
+          "status": 200,
+          "acao": "http://127.0.0.1:4173"
+        }
+      ],
+      "retrySucceeded": true,
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0,
+      "consoleErrors": []
+    }
+  }
+}

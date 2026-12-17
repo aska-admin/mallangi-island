@@ -11,7 +11,11 @@ import {
   isShopOpen,
   pickGiftFurniture,
 } from '../systems/shop';
-import { getCurrentGameClock } from '../systems/time';
+import {
+  getCurrentGameClock,
+  isDebugFastForward,
+  onDebugFastForwardChange,
+} from '../systems/time';
 import type {
   DialogueEffect,
   DuelResultType,
@@ -42,8 +46,31 @@ function normalizeGiveItemId(rawId: string): string {
 
 class GameStore {
   private state: SaveData = createInitialSaveData();
+  private fastForwardBackup: SaveData | null = null;
   private islandKey = '';
   private listeners = new Set<Listener>();
+
+  constructor() {
+    onDebugFastForwardChange((enabled) => {
+      this.handleDebugFastForwardToggle(enabled);
+    });
+  }
+
+  private handleDebugFastForwardToggle(enabled: boolean): void {
+    if (enabled) {
+      if (!this.fastForwardBackup) {
+        this.fastForwardBackup = JSON.parse(JSON.stringify(this.state)) as SaveData;
+      }
+      return;
+    }
+
+    if (this.fastForwardBackup) {
+      this.state = this.fastForwardBackup;
+      this.fastForwardBackup = null;
+      this.refreshShopIfNewDay(false);
+      for (const fn of this.listeners) fn(this.state);
+    }
+  }
 
   getState(): SaveData {
     return this.state;
@@ -66,17 +93,22 @@ class GameStore {
     this.state.rev += 1;
     this.state.savedAt = new Date().toISOString();
     for (const fn of this.listeners) fn(this.state);
-    void saveManager.saveImmediate(this.state, syncNow);
+    if (!isDebugFastForward()) {
+      void saveManager.saveImmediate(this.state, syncNow);
+    }
   }
 
   replaceState(next: SaveData, markRemote = false): void {
+    this.fastForwardBackup = null;
     this.state = next;
     this.refreshShopIfNewDay(false);
     if (markRemote) {
       saveManager.markRemoteAccepted(next);
     }
     for (const fn of this.listeners) fn(this.state);
-    void saveManager.saveImmediate(this.state, false);
+    if (!isDebugFastForward()) {
+      void saveManager.saveImmediate(this.state, false);
+    }
   }
 
   refreshShopIfNewDay(emitSave = true): void {

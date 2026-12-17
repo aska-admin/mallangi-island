@@ -17,6 +17,12 @@ let debugFastForward = false;
 let debugStartRealMs = 0;
 let debugBaseDateMs = 0;
 let debugHourOverride: number | null = null;
+const debugFastForwardListeners = new Set<(enabled: boolean) => void>();
+
+export function onDebugFastForwardChange(listener: (enabled: boolean) => void): () => void {
+  debugFastForwardListeners.add(listener);
+  return () => debugFastForwardListeners.delete(listener);
+}
 
 export function isDebugUrl(): boolean {
   if (typeof window === 'undefined') return false;
@@ -24,11 +30,17 @@ export function isDebugUrl(): boolean {
 }
 
 export function setDebugFastForward(enabled: boolean, baseDate: Date = new Date()): void {
+  const prev = debugFastForward;
   debugFastForward = enabled;
   if (enabled) {
     debugHourOverride = null;
     debugStartRealMs = Date.now();
     debugBaseDateMs = baseDate.getTime();
+  }
+  if (prev !== enabled) {
+    for (const listener of debugFastForwardListeners) {
+      listener(enabled);
+    }
   }
 }
 

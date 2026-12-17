@@ -5,6 +5,8 @@ import {
   consumeIslandKeyFromUrl,
   decodeShareSnapshot,
   encodeShareSnapshot,
+  getActiveSaveStorageKey,
+  isCloudSyncAllowed,
 } from '../src/save/saveManager';
 import { gameStore } from '../src/store/gameStore';
 import { rollFish } from '../src/systems/fishing';
@@ -279,5 +281,47 @@ describe('세이브 변환(P1-2 migrate) & 섬 열쇠(P1-3 #key=)', () => {
     );
     expect(legacyKey).toBe('legacy-key-sample');
     expect(replacedUrl).toBe('/app/?debug=1');
+  });
+
+  it('P1-B: 디버그 모드는 별도 슬롯·클라우드 백업 끔으로 분리되고, 빨리감기 해제 후 실제 shop.day·하루 플래그가 보존된다', () => {
+    expect(getActiveSaveStorageKey(false)).toBe('mallangi_island_save_v1');
+    expect(getActiveSaveStorageKey(true)).toBe('mallangi_island_save_debug_v1');
+    expect(getActiveSaveStorageKey(true)).not.toBe(getActiveSaveStorageKey(false));
+    expect(isCloudSyncAllowed(true, false)).toBe(false);
+    expect(isCloudSyncAllowed(false, true)).toBe(false);
+
+    const realClock = getCurrentGameClock();
+    const realSave = createInitialSaveData('말랑이');
+    realSave.shop = {
+      day: realClock.dayKey,
+      stock: generateDailyShopStock(realClock.dayKey),
+    };
+    const sora = realSave.residents.find((r) => r.id === 'sora')!;
+    const doto = realSave.residents.find((r) => r.id === 'doto')!;
+    sora.dailyFlags = { sora_duel_offered: true };
+    doto.dailyFlags = { gift_today: true };
+
+    gameStore.replaceState(realSave);
+    expect(gameStore.getState().shop.day).toBe(realClock.dayKey);
+
+    // 실제 날짜보다 2일 미래 시각으로 빨리감기 진입
+    const futureDate = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
+    const futureDayKey = getKstClockFromDate(futureDate).dayKey;
+    setDebugFastForward(true, futureDate);
+    try {
+      gameStore.refreshShopIfNewDay(true);
+      // 빨리감기 중에는 가상 미래 날짜로 진열 갱신·하루 플래그 초기화가 동작한다
+      expect(gameStore.getState().shop.day).toBe(futureDayKey);
+      expect(gameStore.getResidentState('sora').dailyFlags).toEqual({});
+      expect(gameStore.getResidentState('doto').dailyFlags).toEqual({});
+    } finally {
+      // 빨리감기 해제 → 실제 세이브 스냅샷으로 복원
+      setDebugFastForward(false);
+    }
+
+    expect(gameStore.getState().shop.day).toBe(realClock.dayKey);
+    expect(gameStore.getState().shop.stock).toEqual(generateDailyShopStock(realClock.dayKey));
+    expect(gameStore.getResidentState('sora').dailyFlags).toEqual({ sora_duel_offered: true });
+    expect(gameStore.getResidentState('doto').dailyFlags).toEqual({ gift_today: true });
   });
 });

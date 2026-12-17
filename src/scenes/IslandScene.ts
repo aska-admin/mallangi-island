@@ -14,6 +14,15 @@ import { uiOverlay } from '../ui/overlay';
 const TILE = 16;
 const MAP_W = islandMap.width;
 const MAP_H = islandMap.height;
+const NAMEPLATE_DEPTH = 20;
+const NAMEPLATE_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
+  fontSize: '11px',
+  fontFamily: '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
+  color: '#2b211c',
+  backgroundColor: '#fff9ef',
+  padding: { x: 3, y: 1 },
+  resolution: 1,
+};
 
 interface ResidentActor {
   def: ResidentDef;
@@ -147,14 +156,10 @@ export class IslandScene extends Phaser.Scene {
       // 문
       this.add.rectangle(px + pw / 2, py + ph - 6, 10, 12, 0x7c4d2b).setDepth(3);
       this.add
-        .text(px + pw / 2, py - 5, title, {
-          fontSize: '7px',
-          color: '#3c2f27',
-          backgroundColor: '#fff9efcc',
-          padding: { x: 2, y: 1 },
-        })
+        .text(Math.round(px + pw / 2), Math.round(py - 8), title, NAMEPLATE_STYLE)
         .setOrigin(0.5)
-        .setDepth(6);
+        .setScale(1)
+        .setDepth(NAMEPLATE_DEPTH);
     };
 
     drawHouse(9, 7, 4, 3, 0xf28b82, 0xfff5eb, '말랑이 집');
@@ -181,14 +186,10 @@ export class IslandScene extends Phaser.Scene {
         .image(target.x * TILE + TILE / 2, target.y * TILE + TILE / 2, tex)
         .setDepth(4);
       const label = this.add
-        .text(sprite.x, sprite.y - 12, def.name, {
-          fontSize: '7px',
-          color: '#3c2f27',
-          backgroundColor: '#fff9efcc',
-          padding: { x: 2, y: 0 },
-        })
+        .text(Math.round(sprite.x), Math.round(sprite.y - 15), def.name, NAMEPLATE_STYLE)
         .setOrigin(0.5)
-        .setDepth(6);
+        .setScale(1)
+        .setDepth(NAMEPLATE_DEPTH);
 
       this.residents.push({
         def,
@@ -387,7 +388,7 @@ export class IslandScene extends Phaser.Scene {
         const targetPy = r.gridY * TILE + TILE / 2;
         r.sprite.x = Phaser.Math.Linear(r.sprite.x, targetPx, 0.16);
         r.sprite.y = Phaser.Math.Linear(r.sprite.y, targetPy, 0.16);
-        r.label.setPosition(r.sprite.x, r.sprite.y - 12);
+        r.label.setPosition(Math.round(r.sprite.x), Math.round(r.sprite.y - 15));
         continue;
       }
 
@@ -441,7 +442,7 @@ export class IslandScene extends Phaser.Scene {
       const targetPy = r.gridY * TILE + TILE / 2;
       r.sprite.x = Phaser.Math.Linear(r.sprite.x, targetPx, 0.12);
       r.sprite.y = Phaser.Math.Linear(r.sprite.y, targetPy, 0.12);
-      r.label.setPosition(r.sprite.x, r.sprite.y - 12);
+      r.label.setPosition(Math.round(r.sprite.x), Math.round(r.sprite.y - 15));
     }
   }
 

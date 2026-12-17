@@ -1,6 +1,7 @@
 export interface Env {
   ISLAND_SAVES: KVNamespace;
   ALLOWED_ORIGIN?: string;
+  ALLOWED_ORIGINS?: string;
 }
 
 interface KVNamespace {
@@ -8,8 +9,58 @@ interface KVNamespace {
   put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
 }
 
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://mallangi-island.mallangi-island.workers.dev',
+  'http://127.0.0.1:4173',
+];
+
 const MAX_BYTES = 64 * 1024;
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function getAllowedOrigins(env: Env): Set<string> {
+  const raw = env.ALLOWED_ORIGINS || env.ALLOWED_ORIGIN;
+  if (!raw) {
+    return new Set(DEFAULT_ALLOWED_ORIGINS);
+  }
+  const list = raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0 && s !== '*');
+  return new Set(list.length > 0 ? list : DEFAULT_ALLOWED_ORIGINS);
+}
+
+function buildCorsHeaders(request: Request, env: Env): {
+  headers: Record<string, string>;
+  originAllowed: boolean;
+  hasOrigin: boolean;
+} {
+  const reqOrigin = request.headers.get('Origin')?.trim() || null;
+  if (!reqOrigin) {
+    return {
+      headers: { Vary: 'Origin' },
+      originAllowed: false,
+      hasOrigin: false,
+    };
+  }
+  const allowed = getAllowedOrigins(env);
+  if (allowed.has(reqOrigin)) {
+    return {
+      headers: {
+        'Access-Control-Allow-Origin': reqOrigin,
+        'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, X-Island-Key, If-Match',
+        Vary: 'Origin',
+      },
+      originAllowed: true,
+      hasOrigin: true,
+    };
+  }
+  return {
+    headers: { Vary: 'Origin' },
+    originAllowed: false,
+    hasOrigin: true,
+  };
+}
 
 async function sha256Hex(input: string): Promise<string> {
   const bytes = new TextEncoder().encode(input);
@@ -33,14 +84,12 @@ function checkRateLimit(keyHash: string): boolean {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const origin = env.ALLOWED_ORIGIN || '*';
-    const corsHeaders = {
-      'Access-Control-Allow-Origin': origin,
-      'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, X-Island-Key, If-Match',
-    };
+    const { headers: corsHeaders, originAllowed, hasOrigin } = buildCorsHeaders(request, env);
 
     if (request.method === 'OPTIONS') {
+      if (hasOrigin && !originAllowed) {
+        return new Response('Forbidden Origin', { status: 403, headers: corsHeaders });
+      }
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 

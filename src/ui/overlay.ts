@@ -171,7 +171,7 @@ class UIOverlay {
     const mongF = gameStore.getResidentState('mong').friendship;
 
     this.debugBar.innerHTML = `
-      <span>DEBUG · ${clock.dayKey} ${clock.formattedTime} · 가구${state.house.furniture.length} · 호감(${dotoF}/${soraF}/${mongF})</span>
+      <span>DEBUG(분리슬롯·백업끔) · ${clock.dayKey} ${clock.formattedTime} · 가구${state.house.furniture.length} · 호감(${dotoF}/${soraF}/${mongF})</span>
       <button class="btn" id="btn-ff" style="padding:2px 6px;font-size:10px;">
         ${active ? '⏩ 빨리감기 중' : '▶ 빨리감기'}
       </button>
@@ -517,6 +517,9 @@ class UIOverlay {
           <div style="margin:10px 0;">
             <label style="font-size:12px;font-weight:700;">내 섬 열쇠</label>
             <input class="input-field" readonly value="${key}" id="island-key-view" />
+            <div class="item-card-meta" id="share-link-format" style="margin-top:4px;">
+              공유 링크 형식: <code>${hasServer ? `${baseUrl}#key=••••••` : `${baseUrl}?share=…`}</code> (열면 주소창에서 열쇠 자동 제거)
+            </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
             <button class="btn btn-primary" id="btn-copy-link">🔗 공유 링크 복사</button>
@@ -649,7 +652,9 @@ class UIOverlay {
       })
       .join('');
 
-    this.furnitureToolbar.className = 'furniture-toolbar interactive';
+    this.furnitureToolbar.className = isDebugUrl()
+      ? 'furniture-toolbar with-debug interactive'
+      : 'furniture-toolbar interactive';
     this.furnitureToolbar.innerHTML = `
       ${buttons || '<span class="item-card-meta">가방에 가구가 없어요</span>'}
       <button class="btn btn-accent" id="btn-rot-furn">🔄 회전 (${opts.rot * 90}°)</button>

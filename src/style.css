@@ -336,3 +336,7 @@ body {
   max-width: 92vw;
   box-shadow: 0 6px 18px rgba(60, 47, 39, 0.2);
 }
+
+.furniture-toolbar.with-debug {
+  bottom: calc(56px + var(--safe-bottom));
+}

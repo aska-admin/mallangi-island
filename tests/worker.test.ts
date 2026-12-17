@@ -12,11 +12,64 @@ function createMockEnv() {
         store.set(key, value);
       },
     },
-    ALLOWED_ORIGIN: 'https://mallangi-island.pages.dev',
+    ALLOWED_ORIGINS: 'https://mallangi-island.mallangi-island.workers.dev,http://127.0.0.1:4173',
   };
 }
 
-describe('세이브 서버 Worker (P1-2: 200/404/409/413/429)', () => {
+describe('세이브 서버 Worker (P1-2: 200/404/409/413/429 · P1-A: CORS 화이트리스트)', () => {
+  it('허용된 Origin(게임 주소·127.0.0.1:4173)만 CORS 허용 헤더를 반환하고 다른 Origin은 차단한다', async () => {
+    const env = createMockEnv();
+    const key = 'test-key-cors-check-00';
+
+    // 1. 게임 배포 주소 OPTIONS -> 204 + Access-Control-Allow-Origin 일치
+    const optProd = await worker.fetch(
+      new Request('https://save.example/save', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://mallangi-island.mallangi-island.workers.dev' },
+      }),
+      env
+    );
+    expect(optProd.status).toBe(204);
+    expect(optProd.headers.get('Access-Control-Allow-Origin')).toBe(
+      'https://mallangi-island.mallangi-island.workers.dev'
+    );
+    expect(optProd.headers.get('Vary')).toBe('Origin');
+
+    // 2. 개발 주소 http://127.0.0.1:4173 GET -> 허용 헤더 반환
+    const getDev = await worker.fetch(
+      new Request('https://save.example/save', {
+        method: 'GET',
+        headers: { Origin: 'http://127.0.0.1:4173', 'X-Island-Key': key },
+      }),
+      env
+    );
+    expect(getDev.status).toBe(404);
+    expect(getDev.headers.get('Access-Control-Allow-Origin')).toBe('http://127.0.0.1:4173');
+
+    // 3. 허용되지 않은 Origin OPTIONS -> 403 + 허용 헤더 없음
+    const optEvil = await worker.fetch(
+      new Request('https://save.example/save', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://evil.example' },
+      }),
+      env
+    );
+    expect(optEvil.status).toBe(403);
+    expect(optEvil.headers.get('Access-Control-Allow-Origin')).toBeNull();
+    expect(optEvil.headers.get('Access-Control-Allow-Methods')).toBeNull();
+
+    // 4. 허용되지 않은 Origin GET -> 허용 헤더 없음
+    const getEvil = await worker.fetch(
+      new Request('https://save.example/save', {
+        method: 'GET',
+        headers: { Origin: 'https://evil.example', 'X-Island-Key': key },
+      }),
+      env
+    );
+    expect(getEvil.status).toBe(404);
+    expect(getEvil.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+
   it('GET 404 → PUT 200 → GET 200 → PUT 409(If-Match 충돌) 흐름을 처리한다', async () => {
     const env = createMockEnv();
     const key = 'test-key-conflict-flow-01';
@@ -25,13 +78,16 @@ describe('세이브 서버 Worker (P1-2: 200/404/409/413/429)', () => {
     const res404 = await worker.fetch(
       new Request('https://save.example/save', {
         method: 'GET',
-        headers: { 'X-Island-Key': key },
+        headers: {
+          Origin: 'https://mallangi-island.mallangi-island.workers.dev',
+          'X-Island-Key': key,
+        },
       }),
       env
     );
     expect(res404.status).toBe(404);
     expect(res404.headers.get('Access-Control-Allow-Origin')).toBe(
-      'https://mallangi-island.pages.dev'
+      'https://mallangi-island.mallangi-island.workers.dev'
     );
 
     // 2. 첫 PUT -> 200 (rev: 1 -> 2)

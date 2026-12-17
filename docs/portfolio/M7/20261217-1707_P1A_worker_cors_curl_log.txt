@@ -1,0 +1,86 @@
+﻿=== 1. Allowed Prod Origin (https://mallangi-island.mallangi-island.workers.dev): OPTIONS ===
+HTTP/1.1 204 No Content
+Date: Thu, 17 Dec 2026 08:07:16 GMT
+Connection: keep-alive
+Access-Control-Allow-Origin: https://mallangi-island.mallangi-island.workers.dev
+Vary: Origin
+Access-Control-Allow-Headers: Content-Type, X-Island-Key, If-Match
+Access-Control-Allow-Methods: GET, PUT, OPTIONS
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=Jt6Z3qek0o%2Fwi6z5Ees%2BJAciuPEefQiC9guMNmM%2BF%2F68Fy%2FE9tvYQygzRce5uZyt5AIL0cvI%2BU7ZtdYx2%2BkDxiBiNTxb7aChSUQbYpUIHnniUKLCPoSR9sJfeihs56Ej4IqSt%2BdvjewU6X2HozM5dW231YNaykMxTMCUU8ZFjP1uuMs%3D"}]}
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Server: cloudflare
+CF-RAY: a6b46ee7bcc398a2-LAX
+alt-svc: h3=":443"; ma=86400
+
+=== 2. Allowed Prod Origin (https://mallangi-island.mallangi-island.workers.dev): GET (X-Island-Key: <REDACTED>) ===
+HTTP/1.1 404 Not Found
+Date: Thu, 17 Dec 2026 08:07:17 GMT
+Content-Type: text/plain;charset=UTF-8
+Content-Length: 9
+Connection: keep-alive
+Access-Control-Allow-Origin: https://mallangi-island.mallangi-island.workers.dev
+Vary: Origin
+Access-Control-Allow-Headers: Content-Type, X-Island-Key, If-Match
+Access-Control-Allow-Methods: GET, PUT, OPTIONS
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=lu4lwp1ACfwm%2FgPXz1xtlqkUdT%2BAb0ggfi4Uy5r7L1Z2n%2BuENVN1U8sDQfImTTdfOqgzQ6FLjEAfgaTULg8DKJllBrm3E%2F09DNr5G50eAQLaq869yymYuHtRAFTaTpUPfbtVeaQkasgvK1FPlm0vgubBjeFd%2BakFauZoTJ%2Fgr3yGFWo%3D"}]}
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Server: cloudflare
+CF-RAY: a6b46eeaef788773-LAX
+alt-svc: h3=":443"; ma=86400
+
+=== 3. Allowed Dev Origin (http://127.0.0.1:4173): OPTIONS ===
+HTTP/1.1 204 No Content
+Date: Thu, 17 Dec 2026 08:07:17 GMT
+Connection: keep-alive
+Access-Control-Allow-Origin: http://127.0.0.1:4173
+Vary: Origin
+Access-Control-Allow-Headers: Content-Type, X-Island-Key, If-Match
+Access-Control-Allow-Methods: GET, PUT, OPTIONS
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=OSbvOjcyon5dVabQQ5Ei5x0LnAeXtsu%2Ff0uytZePvkuE%2FaKsCiMM0V6FZyUMEZpLrXRt8Rzs0Q%2BKXNoRlNKpBbTHvkGsex4uQuxqravHpM8Nt5yGHdKxuSCfizeXAGZyzHizLv1JliVdW%2FQxk%2BhzhuUMOtuaupDoWt48eIpGR%2FMJUB8%3D"}]}
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Server: cloudflare
+CF-RAY: a6b46eeeab5b9966-LAX
+alt-svc: h3=":443"; ma=86400
+
+=== 4. Allowed Dev Origin (http://127.0.0.1:4173): GET (X-Island-Key: <REDACTED>) ===
+HTTP/1.1 404 Not Found
+Date: Thu, 17 Dec 2026 08:07:18 GMT
+Content-Type: text/plain;charset=UTF-8
+Content-Length: 9
+Connection: keep-alive
+Access-Control-Allow-Origin: http://127.0.0.1:4173
+Vary: Origin
+Access-Control-Allow-Headers: Content-Type, X-Island-Key, If-Match
+Access-Control-Allow-Methods: GET, PUT, OPTIONS
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=yXm9KpYufTLjOtDzH3JxAZSojbNqSoaaYMrMOqw1qGQI%2BglWbRpPLaLjPYHMfW91b4F%2Fzm4HgkpvYP75tfjRAkAMTVh7X%2FO%2F%2BG0zlZM7ocpdVrb9HKpoiXfbIOrj0auh9dKK1b7SCuXl9%2BpJTZtiqWsAIc7u0y5zWIQE5f%2BehC3z%2FKg%3D"}]}
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Server: cloudflare
+CF-RAY: a6b46ef2eaa872cf-LAX
+alt-svc: h3=":443"; ma=86400
+
+=== 5. Disallowed Origin (https://evil.example): OPTIONS ===
+HTTP/1.1 403 Forbidden
+Date: Thu, 17 Dec 2026 08:07:18 GMT
+Content-Type: text/plain;charset=UTF-8
+Content-Length: 16
+Connection: keep-alive
+Vary: Origin
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=YRDRHSwBwTTPxaL72z194UB1FETHwZwj9izI2R9RwelsmUsnSCOTe%2BnxaQlSSUsjSQV3QLZayqXKjkCORaZUBR2sdwftJ5bbl4ZdVJYat44GgxN3Xk6m%2B0teBHbYW9Ec%2BdbPgM%2Fz8w97AWkQ0Ydy3PzutrXUviKMzAyPdgID1gzNGms%3D"}]}
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Server: cloudflare
+CF-RAY: a6b46ef6296fdba6-LAX
+alt-svc: h3=":443"; ma=86400
+
+=== 6. Disallowed Origin (https://evil.example): GET (X-Island-Key: <REDACTED>) ===
+HTTP/1.1 404 Not Found
+Date: Thu, 17 Dec 2026 08:07:19 GMT
+Content-Type: text/plain;charset=UTF-8
+Content-Length: 9
+Connection: keep-alive
+Vary: Origin
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=UxO9t5%2BbKt1sd5e0iT%2Bjeovi8%2F6A3CQSS6O8Ct9xTxIXf0f2HD39ONjVvEref6dmifFe2T%2FU1iEifdkiaeaM7oQhSKF8kkfnEHp%2FTFuECS9PieOAPCK8TLuCoHa0PwL%2BKdJYgS4gAJrLEHdLyrZF3vF60Pr%2B6BPYEK253W7X1ynDi5s%3D"}]}
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Server: cloudflare
+CF-RAY: a6b46efa580ef3e5-LAX
+alt-svc: h3=":443"; ma=86400
+

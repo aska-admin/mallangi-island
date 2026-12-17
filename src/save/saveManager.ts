@@ -1,10 +1,23 @@
 import { get, set } from 'idb-keyval';
 import type { SaveData } from '../store/types';
+import { isDebugFastForward, isDebugUrl } from '../systems/time';
 import { createInitialSaveData, migrateSaveData } from './migrate';
 import { fetchCloudSave, getSyncApiUrl, pushCloudSave, type SyncResult } from './cloudSync';
 
 const SAVE_STORAGE_KEY = 'mallangi_island_save_v1';
+const SAVE_STORAGE_KEY_DEBUG = 'mallangi_island_save_debug_v1';
 const ISLAND_KEY_STORAGE = 'mallangi_island_key_v1';
+
+export function getActiveSaveStorageKey(debugMode: boolean = isDebugUrl()): string {
+  return debugMode ? SAVE_STORAGE_KEY_DEBUG : SAVE_STORAGE_KEY;
+}
+
+export function isCloudSyncAllowed(
+  debugMode: boolean = isDebugUrl(),
+  fastForward: boolean = isDebugFastForward()
+): boolean {
+  return Boolean(getSyncApiUrl()) && !debugMode && !fastForward;
+}
 
 const KEY_WORDS = [
   'star', 'mint', 'cloud', 'wave', 'shell', 'moon',
@@ -54,15 +67,16 @@ export async function saveIslandKey(key: string): Promise<void> {
   }
 }
 
-export async function loadLocalSave(): Promise<SaveData | null> {
+export async function loadLocalSave(debugMode: boolean = isDebugUrl()): Promise<SaveData | null> {
+  const storageKey = getActiveSaveStorageKey(debugMode);
   try {
-    const data = await get<unknown>(SAVE_STORAGE_KEY);
+    const data = await get<unknown>(storageKey);
     if (data) return migrateSaveData(data);
   } catch {
     // fallback to localStorage
   }
   if (typeof localStorage !== 'undefined') {
-    const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey);
     if (raw) {
       try {
         return migrateSaveData(JSON.parse(raw));
@@ -74,15 +88,19 @@ export async function loadLocalSave(): Promise<SaveData | null> {
   return null;
 }
 
-export async function writeLocalSave(save: SaveData): Promise<void> {
+export async function writeLocalSave(
+  save: SaveData,
+  debugMode: boolean = isDebugUrl()
+): Promise<void> {
+  const storageKey = getActiveSaveStorageKey(debugMode);
   try {
-    await set(SAVE_STORAGE_KEY, save);
+    await set(storageKey, save);
   } catch {
     // ignore
   }
   if (typeof localStorage !== 'undefined') {
     try {
-      localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(save));
+      localStorage.setItem(storageKey, JSON.stringify(save));
     } catch {
       // ignore
     }
@@ -153,13 +171,33 @@ export function consumeIslandKeyFromUrl(
 export class SaveManager {
   private cloudTimer: number | null = null;
   private lastSyncedRev = 0;
+  private pendingCloudSave: SaveData | null = null;
+  private onlineListenerBound = false;
   private onConflict?: (local: SaveData, remote: SaveData) => void;
+
+  constructor() {
+    this.bindOnlineRetry();
+  }
+
+  private bindOnlineRetry(): void {
+    if (this.onlineListenerBound || typeof window === 'undefined') return;
+    this.onlineListenerBound = true;
+    window.addEventListener('online', () => {
+      void this.retryPendingCloudSync();
+    });
+  }
+
+  hasPendingCloudSync(): boolean {
+    return this.pendingCloudSave !== null;
+  }
 
   setConflictHandler(handler: (local: SaveData, remote: SaveData) => void): void {
     this.onConflict = handler;
   }
 
   async init(): Promise<{ save: SaveData; islandKey: string; fromShareLink: boolean }> {
+    this.bindOnlineRetry();
+    const debugMode = isDebugUrl();
     const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
     const shareToken = params?.get('share');
     const urlKey =
@@ -167,7 +205,7 @@ export class SaveManager {
         ? consumeIslandKeyFromUrl(window.location, window.history)
         : null;
 
-    if (urlKey) {
+    if (urlKey && !debugMode) {
       await saveIslandKey(urlKey);
     }
 
@@ -176,18 +214,18 @@ export class SaveManager {
     if (shareToken) {
       const shared = decodeShareSnapshot(shareToken);
       if (shared) {
-        await writeLocalSave(shared);
+        await writeLocalSave(shared, debugMode);
         this.lastSyncedRev = shared.rev;
         return { save: shared, islandKey, fromShareLink: true };
       }
     }
 
-    let local = await loadLocalSave();
+    let local = await loadLocalSave(debugMode);
 
-    if (urlKey && getSyncApiUrl()) {
+    if (urlKey && !debugMode && isCloudSyncAllowed(debugMode, false)) {
       const remoteRes = await fetchCloudSave(islandKey);
       if (remoteRes.status === 'ok') {
-        await writeLocalSave(remoteRes.save);
+        await writeLocalSave(remoteRes.save, false);
         this.lastSyncedRev = remoteRes.save.rev;
         return { save: remoteRes.save, islandKey, fromShareLink: true };
       }
@@ -195,18 +233,33 @@ export class SaveManager {
 
     if (!local) {
       local = createInitialSaveData();
-      await writeLocalSave(local);
+      await writeLocalSave(local, debugMode);
     }
     this.lastSyncedRev = local.rev;
     return { save: local, islandKey, fromShareLink: false };
   }
 
   async saveImmediate(data: SaveData, syncNow = false): Promise<void> {
-    await writeLocalSave(data);
-    if (!getSyncApiUrl()) return;
+    // 디버그 빨리감기 중에는 실제 세이브 슬롯 및 클라우드 백업에 절대 쓰지 않는다 (P1-B)
+    if (isDebugFastForward()) return;
+
+    const debugMode = isDebugUrl();
+    await writeLocalSave(data, debugMode);
+    if (!isCloudSyncAllowed(debugMode, false)) return;
+
+    this.pendingCloudSave = data;
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      if (this.cloudTimer && typeof window !== 'undefined') {
+        window.clearTimeout(this.cloudTimer);
+        this.cloudTimer = null;
+      }
+      console.info(`[CloudSync] offline - queued rev=${data.rev} for online retry`);
+      return;
+    }
 
     if (syncNow) {
-      if (this.cloudTimer) {
+      if (this.cloudTimer && typeof window !== 'undefined') {
         window.clearTimeout(this.cloudTimer);
         this.cloudTimer = null;
       }
@@ -214,34 +267,67 @@ export class SaveManager {
     } else if (!this.cloudTimer && typeof window !== 'undefined') {
       this.cloudTimer = window.setTimeout(() => {
         this.cloudTimer = null;
-        void this.syncToCloud(data);
+        void this.syncToCloud(this.pendingCloudSave ?? data);
       }, 10000);
     }
   }
 
   async syncToCloud(data: SaveData): Promise<SyncResult> {
+    if (!isCloudSyncAllowed()) {
+      return { status: 'unconfigured' };
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      this.pendingCloudSave = data;
+      console.info(`[CloudSync] offline - queued rev=${data.rev} for online retry`);
+      return { status: 'error', message: 'offline' };
+    }
+
     const key = await getOrCreateIslandKey();
     const res = await pushCloudSave(key, data, this.lastSyncedRev);
     if (res.status === 'ok') {
       this.lastSyncedRev = res.save.rev;
+      if (this.pendingCloudSave && this.pendingCloudSave.rev <= data.rev) {
+        this.pendingCloudSave = null;
+      }
     } else if (res.status === 'conflict') {
+      this.pendingCloudSave = null;
       this.onConflict?.(data, res.remote);
+    } else if (res.status === 'error') {
+      this.pendingCloudSave = data;
+      console.info(`[CloudSync] backup failed (rev=${data.rev}, ${res.message}) - queued for retry`);
+    }
+    return res;
+  }
+
+  async retryPendingCloudSync(): Promise<SyncResult | null> {
+    if (!this.pendingCloudSave || !isCloudSyncAllowed()) return null;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+    const target = this.pendingCloudSave;
+    console.info(`[CloudSync] online restored - retrying backup (rev=${target.rev})`);
+    const res = await this.syncToCloud(target);
+    if (res.status === 'ok') {
+      console.info(`[CloudSync] online retry succeeded (rev=${res.save.rev})`);
     }
     return res;
   }
 
   async loadFromCloudWithKey(newKey: string): Promise<SyncResult> {
-    await saveIslandKey(newKey);
+    const debugMode = isDebugUrl();
+    if (!debugMode) {
+      await saveIslandKey(newKey);
+    }
     const res = await fetchCloudSave(newKey);
     if (res.status === 'ok') {
-      await writeLocalSave(res.save);
+      await writeLocalSave(res.save, debugMode);
       this.lastSyncedRev = res.save.rev;
+      this.pendingCloudSave = null;
     }
     return res;
   }
 
   markRemoteAccepted(remote: SaveData): void {
     this.lastSyncedRev = remote.rev;
+    this.pendingCloudSave = null;
   }
 }
 
