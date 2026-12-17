@@ -440,12 +440,13 @@
     "when": {
       "friendshipMin": 50,
       "notFlag": "mong_painting_given",
-      "notDailyFlag": "mong_gift_today"
+      "notDailyFlag": "gift_today",
+      "inventoryFree": 1
     },
     "priority": 8,
     "effect": {
       "setFlag": "mong_painting_given",
-      "setDailyFlag": "mong_gift_today",
+      "setDailyFlag": "gift_today",
       "giveItem": "mong_painting"
     },
     "lines": [
@@ -460,11 +461,13 @@
     "when": {
       "friendshipMin": 50,
       "flag": "mong_painting_given",
-      "notDailyFlag": "mong_gift_today"
+      "notDailyFlag": "gift_today",
+      "inventoryFree": 1,
+      "giftAvailable": true
     },
     "priority": 7,
     "effect": {
-      "setDailyFlag": "mong_gift_today",
+      "setDailyFlag": "gift_today",
       "giveItem": "$giftFurniture"
     },
     "lines": [
@@ -476,7 +479,7 @@
     "id": "mong_f05",
     "cat": "friendship",
     "when": {
-      "memory": "gift:mong",
+      "trigger": "afterGift",
       "friendshipMax": 19
     },
     "priority": 7,
@@ -489,7 +492,7 @@
     "id": "mong_f06",
     "cat": "friendship",
     "when": {
-      "memory": "gift:mong",
+      "trigger": "afterGift",
       "friendshipMin": 20
     },
     "priority": 7,

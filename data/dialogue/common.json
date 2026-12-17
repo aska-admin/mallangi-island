@@ -1,0 +1,20 @@
+[
+  {
+    "id": "common_give_fish",
+    "text": "물고기 주기",
+    "when": {
+      "trigger": "talk",
+      "inventoryFishMin": 1,
+      "notDailyFlag": "$resident_fish_given"
+    },
+    "effect": {
+      "openGiftPicker": "fish",
+      "setDailyFlag": "$resident_fish_given",
+      "giftFriendship": { "default": 5, "rare": 10 },
+      "memory": "gift:$resident"
+    },
+    "then": {
+      "trigger": "afterGift"
+    }
+  }
+]

@@ -8,14 +8,28 @@ export type DialogueTrigger =
   | 'afterBuy'
   | 'enterHouse'
   | 'duelResult'
-  | 'signClosed';
+  | 'signClosed'
+  | 'afterGift';
 
 export type DuelResultType = 'win' | 'lose' | 'draw';
 
+export type KnownMemoryType =
+  | 'caught_fish'
+  | 'sold'
+  | 'placed_furniture'
+  | 'gift'
+  | 'talk'
+  | 'duel'
+  | 'visit'
+  | 'milestone';
+
+export type MemoryType = KnownMemoryType | (string & {});
+
 export interface MemoryEvent {
   day: string;
-  type: 'caught_fish' | 'sold' | 'placed_furniture' | 'gift' | 'talk' | 'duel' | 'visit';
+  type: MemoryType;
   detail: string;
+  fish?: string;
 }
 
 export interface ResidentState {
@@ -41,11 +55,22 @@ export interface PlacedFurniture {
   rot: 0 | 1 | 2 | 3;
 }
 
+export interface WorldState {
+  flags: Record<string, boolean>;
+  memory: MemoryEvent[];
+}
+
+export interface DailyState {
+  day: string;
+  flags: Record<string, boolean>;
+}
+
 // [v1 임시 규칙] M8 대사 원고 5-2 제안안 임시 적용 — 선우님 확인 후 조정 가능
 export interface FishingDuelState {
-  dayKey: string;
-  attempts: number;
+  day: string;
+  tries: number;
   maxAttempts: number;
+  soraFishId: string;
   bestFishName: string;
   bestPrice: number;
   soraFishName: string;
@@ -53,7 +78,7 @@ export interface FishingDuelState {
 }
 
 export interface SaveData {
-  schemaVersion: 1;
+  schemaVersion: 2;
   rev: number;
   savedAt: string;
   deviceId: string;
@@ -68,6 +93,8 @@ export interface SaveData {
   house: {
     furniture: PlacedFurniture[];
   };
+  world: WorldState;
+  daily: DailyState;
   residents: ResidentState[];
   shop: {
     day: string;
@@ -105,6 +132,15 @@ export interface FurnitureDef {
   description: string;
 }
 
+export interface GiftPoolConfig {
+  maxPrice: number;
+  maxOwned: number;
+  doto: string[];
+  sora: string[];
+  mong: string[];
+  [residentId: string]: number | string[];
+}
+
 export interface ResidentDef {
   id: string;
   name: string;
@@ -140,15 +176,18 @@ export interface DialogueCondition {
   friendshipMin?: number;
   friendshipMax?: number;
   memory?: string;
-  flag?: string;
-  notFlag?: string;
-  dailyFlag?: string;
-  notDailyFlag?: string;
+  memoryBeforeToday?: string;
+  flag?: string | string[];
+  notFlag?: string | string[];
+  dailyFlag?: string | string[];
+  notDailyFlag?: string | string[];
   hour?: [number, number];
   furnitureCountMin?: number;
   minPlacedFurniture?: number;
   trigger?: DialogueTrigger;
   inventoryFree?: number;
+  inventoryFishMin?: number;
+  giftAvailable?: boolean;
   duelResult?: DuelResultType;
   followOf?: string;
   shopOpen?: boolean;
@@ -163,4 +202,19 @@ export interface DialogueNode {
   choices?: DialogueChoice[];
   effect?: DialogueEffect;
   variants?: Record<string, string>;
+}
+
+export interface CommonChoiceEffect {
+  openGiftPicker?: 'fish';
+  setDailyFlag?: string;
+  giftFriendship?: { default: number; rare: number };
+  memory?: string;
+}
+
+export interface CommonChoiceDef {
+  id: string;
+  text: string;
+  when: DialogueCondition;
+  effect: CommonChoiceEffect;
+  then?: { trigger: DialogueTrigger };
 }

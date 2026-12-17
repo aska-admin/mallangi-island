@@ -1,0 +1,16 @@
+{
+  "timestampKst": "2026-12-17 17:27 KST",
+  "target": "http://127.0.0.1:4173/?debug=1 (dist build, v2 schema)",
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0,
+  "failedRequestCount": 0,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "notes": [
+    "action button: 💬몽이",
+    "common choice visible: 🎁 물고기 주기",
+    "afterGift dialogue: 음… 저한테…?",
+    "second talk give_fish visible (expected false): false"
+  ]
+}

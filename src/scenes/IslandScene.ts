@@ -582,7 +582,10 @@ export class IslandScene extends Phaser.Scene {
     const ctx = gameStore.buildDialogueContext(residentId, overrides);
     const res = await this.dialogueProvider.getDialogue(residentId, ctx);
     if (!res) return;
-    this.presentDialogue(residentId, speaker, res, { grantDailyBonus: false });
+    this.presentDialogue(residentId, speaker, res, {
+      grantDailyBonus: false,
+      fishName: overrides?.fishName,
+    });
   }
 
   private async talkToResident(actor: ResidentActor): Promise<void> {
@@ -596,10 +599,12 @@ export class IslandScene extends Phaser.Scene {
     residentId: string,
     speaker: string,
     res: DialogueResponse,
-    opts?: { grantDailyBonus?: boolean }
+    opts?: { grantDailyBonus?: boolean; fishName?: string }
   ): void {
     if (res.effect) {
-      const nodeRes = gameStore.applyDialogueEffect(residentId, res.effect);
+      const nodeRes = gameStore.applyDialogueEffect(residentId, res.effect, {
+        fishName: opts?.fishName,
+      });
       if (nodeRes.givenItemName) {
         uiOverlay.showToast(`🎁 ${nodeRes.givenItemName} 선물을 가방에 넣었어요!`);
       }
@@ -609,25 +614,56 @@ export class IslandScene extends Phaser.Scene {
       gameStore.recordTalk(residentId, res.nodeId, opts?.grantDailyBonus ?? true);
     }
 
-    uiOverlay.showDialogue(speaker, res.lines, res.choices, (choice) => {
-      if (choice?.effect) {
-        const applied = gameStore.applyDialogueEffect(residentId, choice.effect);
-        if (applied.givenItemName) {
-          uiOverlay.showToast(`🎁 ${applied.givenItemName} 선물을 가방에 넣었어요!`);
+    uiOverlay.showDialogue(
+      speaker,
+      res.lines,
+      res.choices,
+      (choice, commonChoice) => {
+        if (choice?.effect) {
+          const applied = gameStore.applyDialogueEffect(residentId, choice.effect, {
+            fishName: opts?.fishName,
+          });
+          if (applied.givenItemName) {
+            uiOverlay.showToast(`🎁 ${applied.givenItemName} 선물을 가방에 넣었어요!`);
+          }
+          if (applied.startedDuel) {
+            uiOverlay.showToast('🎣 소라와 낚시 대결 시작! (0/3)');
+            uiOverlay.renderHud();
+          }
+          if (applied.startedHouseVisit) {
+            uiOverlay.showToast('🐑 몽이가 따라오고 있어요! 집 문으로 들어가 보세요.');
+            uiOverlay.renderHud();
+          }
+          if (choice.effect.openShop) {
+            this.openDotoShop();
+          }
         }
-        if (applied.startedDuel) {
-          uiOverlay.showToast('🎣 소라와 낚시 대결 시작! (0/3)');
-          uiOverlay.renderHud();
+
+        if (commonChoice?.effect.openGiftPicker === 'fish') {
+          uiOverlay.openFishGiftPickerModal(speaker, (fishId) => {
+            const giftRes = gameStore.giveFishToResident(residentId, fishId, {
+              defaultFriendship: commonChoice.effect.giftFriendship?.default ?? 5,
+              rareFriendship: commonChoice.effect.giftFriendship?.rare ?? 10,
+              dailyFlag: commonChoice.effect.setDailyFlag,
+            });
+            if (giftRes.ok) {
+              soundEngine.playSuccess();
+              uiOverlay.showToast(
+                `🎁 ${speaker}에게 ${giftRes.fishName} 선물! (호감도 +${giftRes.friendshipGain})`
+              );
+              const nextTrigger = commonChoice.then?.trigger ?? 'afterGift';
+              void this.triggerSpecialDialogue(residentId, speaker, {
+                trigger: nextTrigger,
+                fishName: giftRes.fishName,
+              });
+            } else if (giftRes.reason) {
+              uiOverlay.showToast(giftRes.reason);
+            }
+          });
         }
-        if (applied.startedHouseVisit) {
-          uiOverlay.showToast('🐑 몽이가 따라오고 있어요! 집 문으로 들어가 보세요.');
-          uiOverlay.renderHud();
-        }
-        if (choice.effect.openShop) {
-          this.openDotoShop();
-        }
-      }
-    });
+      },
+      res.commonChoices
+    );
   }
 
   private startFishing(wx: number, wy: number, kind: 'river' | 'sea'): void {

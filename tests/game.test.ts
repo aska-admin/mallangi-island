@@ -217,11 +217,13 @@ describe('주민 대사(P1-2 반복 금지) & 길찾기', () => {
   });
 });
 
-describe('세이브 변환(P1-2 migrate) & 섬 열쇠(P1-3 #key=)', () => {
-  it('null·손상·구버전 부분 세이브를 안전하게 v1 스키마로 변환하며 기존 진행을 보존한다', () => {
+describe('세이브 변환(P1-2 migrate · v2 스키마) & 섬 열쇠(P1-3 #key=)', () => {
+  it('null·손상·구버전(v0/v1) 부분 세이브를 안전하게 v2 스키마로 변환하며 기존 진행·알 수 없는 기억 type을 보존한다', () => {
     const fromNull = migrateSaveData(null);
-    expect(fromNull.schemaVersion).toBe(1);
+    expect(fromNull.schemaVersion).toBe(2);
     expect(fromNull.residents).toHaveLength(3);
+    expect(fromNull.world).toEqual({ flags: {}, memory: [] });
+    expect(fromNull.daily.flags).toEqual({});
 
     const legacyPartial = {
       schemaVersion: 0,
@@ -229,11 +231,31 @@ describe('세이브 변환(P1-2 migrate) & 섬 열쇠(P1-3 #key=)', () => {
       player: { name: '선우말랑', coins: 990 },
       inventory: [{ itemId: 'fish_crucian', count: 2 }],
       house: { furniture: [{ itemId: 'furn_chair', x: 1, y: 1, rot: 0 }] },
-      // 주민 1명만 있고 recentDialogues·flags 누락된 구버전 가정
-      residents: [{ id: 'doto', friendship: 45 }],
+      // 주민 1명만 있고 recentDialogues·flags 누락 + v1 스타일 기억·알 수 없는 type 포함
+      residents: [
+        {
+          id: 'doto',
+          friendship: 45,
+          flags: { first_sale_done: true },
+          dailyFlags: { gift_today: true },
+          memory: [
+            { day: '2026-12-16', type: 'milestone', detail: 'first_sale' },
+            { day: '2026-12-16', type: 'future_custom_event', detail: 'mystery' },
+          ],
+        },
+      ],
+      duel: {
+        dayKey: '2026-12-16',
+        attempts: 2,
+        maxAttempts: 3,
+        bestFishName: '은어',
+        bestPrice: 600,
+        soraFishName: '전갱이',
+        soraPrice: 50,
+      },
     };
     const migrated = migrateSaveData(legacyPartial);
-    expect(migrated.schemaVersion).toBe(1);
+    expect(migrated.schemaVersion).toBe(2);
     expect(migrated.rev).toBe(7);
     expect(migrated.player.name).toBe('선우말랑');
     expect(migrated.player.coins).toBe(990);
@@ -241,11 +263,32 @@ describe('세이브 변환(P1-2 migrate) & 섬 열쇠(P1-3 #key=)', () => {
     expect(migrated.inventory).toEqual([{ itemId: 'fish_crucian', count: 2 }]);
     expect(migrated.house.furniture).toHaveLength(1);
     expect(migrated.residents).toHaveLength(3);
+    expect(migrated.world.flags['first_sale_done']).toBe(true);
+    expect(migrated.daily.flags['gift_today']).toBe(true);
+    expect(migrated.world.memory).toContainEqual({
+      day: '2026-12-16',
+      type: 'milestone',
+      detail: 'first_sale',
+    });
     const doto = migrated.residents.find((r) => r.id === 'doto')!;
     expect(doto.friendship).toBe(45);
     expect(doto.recentDialogues).toEqual([]);
-    expect(doto.memory).toEqual([]);
-    expect(doto.flags).toEqual({});
+    // 알 수 없는 기억 type도 지우지 않고 그대로 보존한다 (9-3 #3)
+    expect(doto.memory).toContainEqual({
+      day: '2026-12-16',
+      type: 'future_custom_event',
+      detail: 'mystery',
+    });
+    expect(migrated.duel).toEqual({
+      day: '2026-12-16',
+      tries: 2,
+      maxAttempts: 3,
+      soraFishId: 'fish_horsemackerel',
+      bestFishName: '은어',
+      bestPrice: 600,
+      soraFishName: '전갱이',
+      soraPrice: 50,
+    });
     expect(migrated.shop.stock).toHaveLength(4);
   });
 
@@ -296,10 +339,10 @@ describe('세이브 변환(P1-2 migrate) & 섬 열쇠(P1-3 #key=)', () => {
       day: realClock.dayKey,
       stock: generateDailyShopStock(realClock.dayKey),
     };
-    const sora = realSave.residents.find((r) => r.id === 'sora')!;
-    const doto = realSave.residents.find((r) => r.id === 'doto')!;
-    sora.dailyFlags = { sora_duel_offered: true };
-    doto.dailyFlags = { gift_today: true };
+    realSave.daily = {
+      day: realClock.dayKey,
+      flags: { sora_duel_offered: true, gift_today: true },
+    };
 
     gameStore.replaceState(realSave);
     expect(gameStore.getState().shop.day).toBe(realClock.dayKey);
@@ -310,10 +353,10 @@ describe('세이브 변환(P1-2 migrate) & 섬 열쇠(P1-3 #key=)', () => {
     setDebugFastForward(true, futureDate);
     try {
       gameStore.refreshShopIfNewDay(true);
-      // 빨리감기 중에는 가상 미래 날짜로 진열 갱신·하루 플래그 초기화가 동작한다
+      // 빨리감기 중에는 가상 미래 날짜로 진열 갱신·공용 하루 플래그 초기화가 동작한다
       expect(gameStore.getState().shop.day).toBe(futureDayKey);
-      expect(gameStore.getResidentState('sora').dailyFlags).toEqual({});
-      expect(gameStore.getResidentState('doto').dailyFlags).toEqual({});
+      expect(gameStore.getState().daily.day).toBe(futureDayKey);
+      expect(gameStore.getState().daily.flags).toEqual({});
     } finally {
       // 빨리감기 해제 → 실제 세이브 스냅샷으로 복원
       setDebugFastForward(false);
@@ -321,7 +364,10 @@ describe('세이브 변환(P1-2 migrate) & 섬 열쇠(P1-3 #key=)', () => {
 
     expect(gameStore.getState().shop.day).toBe(realClock.dayKey);
     expect(gameStore.getState().shop.stock).toEqual(generateDailyShopStock(realClock.dayKey));
-    expect(gameStore.getResidentState('sora').dailyFlags).toEqual({ sora_duel_offered: true });
-    expect(gameStore.getResidentState('doto').dailyFlags).toEqual({ gift_today: true });
+    expect(gameStore.getState().daily.day).toBe(realClock.dayKey);
+    expect(gameStore.getState().daily.flags).toEqual({
+      sora_duel_offered: true,
+      gift_today: true,
+    });
   });
 });

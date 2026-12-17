@@ -429,11 +429,13 @@
     "cat": "friendship",
     "when": {
       "friendshipMin": 50,
-      "notDailyFlag": "sora_gift_today"
+      "notDailyFlag": "gift_today",
+      "inventoryFree": 1,
+      "giftAvailable": true
     },
     "priority": 7,
     "effect": {
-      "setDailyFlag": "sora_gift_today",
+      "setDailyFlag": "gift_today",
       "giveItem": "$giftFurniture"
     },
     "lines": [
@@ -446,7 +448,7 @@
     "id": "sora_f04",
     "cat": "friendship",
     "when": {
-      "memory": "gift:sora",
+      "trigger": "afterGift",
       "friendshipMax": 19
     },
     "priority": 7,
@@ -459,7 +461,7 @@
     "id": "sora_f05",
     "cat": "friendship",
     "when": {
-      "memory": "gift:sora",
+      "trigger": "afterGift",
       "friendshipMin": 20,
       "friendshipMax": 49
     },
@@ -473,7 +475,7 @@
     "id": "sora_f06",
     "cat": "friendship",
     "when": {
-      "memory": "gift:sora",
+      "trigger": "afterGift",
       "friendshipMin": 50
     },
     "priority": 7,
@@ -492,7 +494,7 @@
       ],
       "friendshipMax": 19,
       "notDailyFlag": "sora_duel_offered",
-      "inventoryFree": 1
+      "inventoryFree": 3
     },
     "priority": 9,
     "effect": {
@@ -528,7 +530,7 @@
       ],
       "friendshipMin": 20,
       "notDailyFlag": "sora_duel_offered",
-      "inventoryFree": 1
+      "inventoryFree": 3
     },
     "priority": 9,
     "effect": {
@@ -608,12 +610,18 @@
     "id": "sora_e06",
     "cat": "event",
     "when": {
-      "memory": "duel:lose",
-      "notDailyFlag": "sora_duel_offered"
+      "memoryBeforeToday": "duel:lose",
+      "notDailyFlag": [
+        "sora_duel_offered",
+        "sora_taunted"
+      ]
     },
-    "priority": 6,
+    "priority": 10,
+    "effect": {
+      "setDailyFlag": "sora_taunted"
+    },
     "lines": [
-      "어제 대결 기억나지? 내가 이긴 거!",
+      "지난번 대결 기억나지? 내가 이긴 거!",
       "…오늘은 봐줄 생각 없지롱. 각오해!"
     ]
   }

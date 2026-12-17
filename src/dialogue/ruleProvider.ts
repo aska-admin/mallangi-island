@@ -1,8 +1,21 @@
+import commonDialogue from '../../data/dialogue/common.json';
 import dotoDialogue from '../../data/dialogue/doto.json';
-import soraDialogue from '../../data/dialogue/sora.json';
 import mongDialogue from '../../data/dialogue/mong.json';
-import type { DialogueChoice, DialogueEffect, DialogueNode } from '../store/types';
-import { daysBetween, matchesCondition } from './conditions';
+import soraDialogue from '../../data/dialogue/sora.json';
+import type {
+  CommonChoiceDef,
+  DialogueChoice,
+  DialogueCondition,
+  DialogueEffect,
+  DialogueNode,
+} from '../store/types';
+import {
+  daysBetween,
+  findLatestMemoryByType,
+  getCombinedMemories,
+  matchesCondition,
+  matchesMemoryDetail,
+} from './conditions';
 import type { DialogueContext, DialogueProvider, DialogueResponse } from './provider';
 
 export const DIALOGUE_MAP: Record<string, DialogueNode[]> = {
@@ -10,6 +23,8 @@ export const DIALOGUE_MAP: Record<string, DialogueNode[]> = {
   sora: soraDialogue as DialogueNode[],
   mong: mongDialogue as DialogueNode[],
 };
+
+export const COMMON_CHOICES: CommonChoiceDef[] = commonDialogue as CommonChoiceDef[];
 
 // 몽이 집 구경 가구 감상 우선순위 (M8 대사 원고 5-3)
 export const MONG_VARIANT_PRIORITY = [
@@ -56,22 +71,50 @@ export function attachParticle(word: string, token: string): string {
   }
 }
 
+function resolveFishFromMemory(ctx: DialogueContext, node?: DialogueNode): string {
+  if (ctx.fishName) return ctx.fishName;
+
+  const memories = getCombinedMemories(ctx);
+
+  // 1. 선택된 노드가 memory / memoryBeforeToday 조건을 가지면 해당 조건과 일치하는 최근 기억의 fish 필드 우선
+  const memCond = node?.when.memory ?? node?.when.memoryBeforeToday;
+  if (memCond) {
+    const [memType, ...rest] = memCond.split(':');
+    const memSub = rest.join(':') || undefined;
+    if (node?.when.memoryBeforeToday) {
+      const latest = findLatestMemoryByType(memories, memType);
+      if (latest?.fish) return latest.fish;
+    } else {
+      const matchedMem = [...memories]
+        .reverse()
+        .find((m) => m.type === memType && matchesMemoryDetail(m, memSub) && Boolean(m.fish));
+      if (matchedMem?.fish) return matchedMem.fish;
+    }
+  }
+
+  // 2. 최근 기억 중 fish 필드가 있는 항목 사용 (9-3 #2)
+  const latestWithFishField = [...memories].reverse().find((m) => Boolean(m.fish));
+  if (latestWithFishField?.fish) {
+    return latestWithFishField.fish;
+  }
+
+  // 3. 구버전 세이브(fish 필드 없음) 호환 폴백
+  const legacyMem = [...memories]
+    .reverse()
+    .find(
+      (m) =>
+        (m.type === 'sold' && m.detail !== 'first' && m.detail !== 'rare') ||
+        (m.type === 'caught_fish' && m.detail !== 'common' && m.detail !== 'uncommon' && m.detail !== 'rare')
+    );
+  return legacyMem ? legacyMem.detail.split(':')[0] : '물고기';
+}
+
 export function interpolateDialogue(
   text: string,
   ctx: DialogueContext,
-  extra?: { furnitureName?: string }
+  extra?: { furnitureName?: string; fishName?: string }
 ): string {
-  let fishName = ctx.fishName;
-  if (!fishName) {
-    const lastFishMem = [...ctx.residentState.memory]
-      .reverse()
-      .find(
-        (m) =>
-          (m.type === 'sold' && m.detail !== 'first') ||
-          m.type === 'caught_fish'
-      );
-    fishName = lastFishMem ? lastFishMem.detail.split(':')[0] : '물고기';
-  }
+  const fishName = extra?.fishName ?? resolveFishFromMemory(ctx);
   const soraFishName = ctx.soraFishName ?? '물고기';
   const furnitureName = extra?.furnitureName ?? ctx.furnitureName ?? '가구';
 
@@ -83,6 +126,51 @@ export function interpolateDialogue(
     .replaceAll('{fish}', fishName)
     .replaceAll('{soraFish}', soraFishName)
     .replaceAll('{furniture}', furnitureName);
+}
+
+function substituteResidentFlag(
+  val: string | string[] | undefined,
+  residentId: string
+): string | string[] | undefined {
+  if (val === undefined) return undefined;
+  if (Array.isArray(val)) return val.map((v) => v.replaceAll('$resident', residentId));
+  return val.replaceAll('$resident', residentId);
+}
+
+/**
+ * 5-5장 공용 선택지("물고기 주기") 조건 판정.
+ * - 일반 대화(`trigger: talk`)에만 붙이며 이벤트(`event`)·팻말(`sign`) 대화에는 붙이지 않는다.
+ */
+export function getCommonChoicesForDialogue(
+  residentId: string,
+  ctx: DialogueContext,
+  nodeCat?: DialogueNode['cat']
+): CommonChoiceDef[] {
+  if (nodeCat === 'event' || nodeCat === 'sign') {
+    return [];
+  }
+  const matched: CommonChoiceDef[] = [];
+  for (const def of COMMON_CHOICES) {
+    const resolvedWhen: DialogueCondition = {
+      ...def.when,
+      flag: substituteResidentFlag(def.when.flag, residentId),
+      notFlag: substituteResidentFlag(def.when.notFlag, residentId),
+      dailyFlag: substituteResidentFlag(def.when.dailyFlag, residentId),
+      notDailyFlag: substituteResidentFlag(def.when.notDailyFlag, residentId),
+    };
+    if (matchesCondition(resolvedWhen, ctx)) {
+      matched.push({
+        ...def,
+        when: resolvedWhen,
+        effect: {
+          ...def.effect,
+          setDailyFlag: def.effect.setDailyFlag?.replaceAll('$resident', residentId),
+          memory: def.effect.memory?.replaceAll('$resident', residentId),
+        },
+      });
+    }
+  }
+  return matched;
 }
 
 function isExemptFromRepeatRule(node: DialogueNode): boolean {
@@ -125,9 +213,11 @@ export class RuleDialogueProvider implements DialogueProvider {
       if ((ctx.trigger ?? 'talk') !== 'talk') {
         return null;
       }
+      const commonChoices = getCommonChoicesForDialogue(residentId, ctx, 'daily');
       return {
         nodeId: 'fallback',
         lines: [`안녕, ${ctx.playerName}! 오늘도 평화로운 하루네.`],
+        commonChoices: commonChoices.length > 0 ? commonChoices : undefined,
       };
     }
 
@@ -169,6 +259,8 @@ export class RuleDialogueProvider implements DialogueProvider {
         resolvedGiftItemId = picked.itemId;
         resolvedGiftItemName = picked.name;
         resolvedEffect.giveItem = picked.itemId;
+      } else {
+        delete resolvedEffect.giveItem;
       }
     } else if (resolvedEffect?.giveItem === 'mong_painting') {
       resolvedGiftItemId = 'furn_mong_painting';
@@ -176,7 +268,8 @@ export class RuleDialogueProvider implements DialogueProvider {
       resolvedEffect.giveItem = 'furn_mong_painting';
     }
 
-    const extra = { furnitureName: resolvedGiftItemName };
+    const resolvedFishName = resolveFishFromMemory(ctx, chosen);
+    const extra = { furnitureName: resolvedGiftItemName, fishName: resolvedFishName };
     const rawLines = resolveLines(chosen, ctx);
     const lines = rawLines.map((l) => interpolateDialogue(l, ctx, extra));
     const choices: DialogueChoice[] | undefined = chosen.choices?.map((c) => ({
@@ -185,11 +278,14 @@ export class RuleDialogueProvider implements DialogueProvider {
       reply: c.reply ? interpolateDialogue(c.reply, ctx, extra) : undefined,
     }));
 
+    const commonChoices = getCommonChoicesForDialogue(residentId, ctx, chosen.cat);
+
     return {
       nodeId: chosen.id,
       cat: chosen.cat,
       lines,
       choices,
+      commonChoices: commonChoices.length > 0 ? commonChoices : undefined,
       effect: resolvedEffect,
       resolvedGiftItemId,
       resolvedGiftItemName,

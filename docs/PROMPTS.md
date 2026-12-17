@@ -37,6 +37,14 @@
   - P1-D: 오프라인 시 클라우드 백업 큐잉 및 `online` 이벤트 복귀 시 자동 재시도 구현 + SW 등록→오프라인 새로고침 플레이→온라인 백업 재시도 로그 검증
   - P2-A: 섬·실내 이름표를 격자·틴트 위 레이어(`depth 20`), 불투명 배경, 정수 배율 한글 글꼴(`11px`, `Math.round` 좌표)로 수정해 글자 깨짐 해소
 
+### 5단계 · M8 원고 보정 후속 엔진 보강(P1-C 9항목) · S-1/S-2 적용 · JSON 기계검사 (2026-12-17)
+- 지시 task: `ai-control-center/tasks/20261217_말랑이섬_M8엔진보강확인.md`
+- 근거 원고: `ai-control-center/reports/20261217_말랑이섬_M8대사원고_Claude.md` (9장 보정판)
+- 내용:
+  - 보정된 원고 JSON 블록 4개(`doto`·`sora`·`mong`·`common_give_fish`) `JSON.parse` 기계검사 완료(본편 120항목·총 122노드·중복 0·raw 조사 오류 0) 및 18개 보정 항목·S-1(`sora_e06` 우선순위 10)·S-2(`milestone:first_sale`) 게임 데이터 동기화
+  - 9-3장 엔진 보강(P1-C) 9항목 전수 대조 및 미반영·부분반영 8항목 보강 구현: `SaveData` v2 스키마(`world: { flags, memory }`, `daily: { day, flags }`, `duel: { day, tries, soraFishId, ... }`), `milestone` 10개 밀어내기 보호 및 알 수 없는 기억 `type` 보존 마이그레이션, 기억 `fish` 필드, `memoryBeforeToday`, `items.json` `giftPool`(500코인·3개 상한·소진 시 `null`) + `giftAvailable`, `data/dialogue/common.json` "물고기 주기" 공용 선택지 + 피커 모달 + `afterGift` + `inventoryFishMin`, `notFlag`/`notDailyFlag` 배열 지원
+  - 단위 테스트 33/33 통과, `tsc && vite build` 성공, Playwright 실브라우저 "물고기 주기 → `afterGift`" 캡쳐 3장(전수 육안 확인)·콘솔 오류 0건 로그 확보
+
 ---
 
 ## 2. 최종 통합 재현 프롬프트 (실제 결과 기준)

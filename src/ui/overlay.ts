@@ -2,7 +2,7 @@ import QRCode from 'qrcode';
 import { getSyncApiUrl } from '../save/cloudSync';
 import { encodeShareSnapshot, saveManager } from '../save/saveManager';
 import { gameStore } from '../store/gameStore';
-import type { DialogueChoice, FishDef, SaveData } from '../store/types';
+import type { CommonChoiceDef, DialogueChoice, FishDef, SaveData } from '../store/types';
 import { soundEngine } from '../systems/audio';
 import { getFishById } from '../systems/fishing';
 import { getAllFurniture, getFurnitureById, isShopOpen } from '../systems/shop';
@@ -124,7 +124,7 @@ class UIOverlay {
 
     const statusPills = [
       duel
-        ? `<div class="hud-pill duel-pill" id="duel-hud-pill">🎣 대결 중 ${duel.attempts}/${duel.maxAttempts}</div>`
+        ? `<div class="hud-pill duel-pill" id="duel-hud-pill">🎣 대결 중 ${duel.tries}/${duel.maxAttempts}</div>`
         : '',
       mongVisiting
         ? `<div class="hud-pill" id="visit-hud-pill">🐑 몽이 집 구경 중</div>`
@@ -270,41 +270,70 @@ class UIOverlay {
     speaker: string,
     lines: string[],
     choices: DialogueChoice[] | undefined,
-    onChoice: (choice?: DialogueChoice) => void
+    onChoice: (choice?: DialogueChoice, commonChoice?: CommonChoiceDef) => void,
+    commonChoices?: CommonChoiceDef[]
   ): void {
     this.debugBar.style.display = 'none';
     let idx = 0;
     let replyText: string | null = null;
     let pickedChoice: DialogueChoice | undefined;
+    let postChoiceStep = false;
+    const extraChoices = commonChoices ?? [];
+
+    const renderCommonButtonsHtml = () =>
+      extraChoices
+        .map(
+          (c, i) =>
+            `<button class="btn btn-accent" data-common-choice="${i}">🎁 ${c.text}</button>`
+        )
+        .join('');
+
+    const bindCommonButtons = () => {
+      this.dialogueRoot.querySelectorAll('[data-common-choice]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const ci = Number((el as HTMLElement).dataset.commonChoice);
+          const chosenCommon = extraChoices[ci];
+          this.closeDialogue();
+          onChoice(pickedChoice, chosenCommon);
+        });
+      });
+    };
 
     const render = () => {
-      if (replyText !== null) {
+      if (replyText !== null || postChoiceStep) {
+        const displayText = replyText ?? lines[lines.length - 1] ?? '';
+        const extraHtml = renderCommonButtonsHtml();
         this.dialogueRoot.innerHTML = `
           <div class="dialogue-box interactive">
             <div class="dialogue-speaker">${speaker}</div>
-            <p class="dialogue-text">${replyText}</p>
+            <p class="dialogue-text">${displayText}</p>
             <div class="dialogue-choices">
+              ${extraHtml}
               <button class="btn btn-primary" id="btn-dlg-reply-done">닫기</button>
             </div>
           </div>
         `;
+        bindCommonButtons();
         this.dialogueRoot.querySelector('#btn-dlg-reply-done')?.addEventListener('click', () => {
           this.closeDialogue();
-          onChoice(pickedChoice);
+          onChoice(pickedChoice, undefined);
         });
         return;
       }
 
       const isLast = idx >= lines.length - 1;
+      const hasChoices = Boolean(choices && choices.length > 0);
       const buttonsHtml =
-        isLast && choices && choices.length > 0
-          ? choices
+        isLast && hasChoices
+          ? choices!
               .map(
                 (c, i) =>
                   `<button class="btn btn-primary" data-choice="${i}">${c.text}</button>`
               )
               .join('')
-          : `<button class="btn btn-primary" id="btn-dlg-next">${isLast ? '닫기' : '다음 ▶'}</button>`;
+          : isLast
+          ? `${renderCommonButtonsHtml()}<button class="btn btn-primary" id="btn-dlg-next">닫기</button>`
+          : `<button class="btn btn-primary" id="btn-dlg-next">다음 ▶</button>`;
 
       this.dialogueRoot.innerHTML = `
         <div class="dialogue-box interactive">
@@ -314,13 +343,17 @@ class UIOverlay {
         </div>
       `;
 
+      if (isLast && !hasChoices) {
+        bindCommonButtons();
+      }
+
       this.dialogueRoot.querySelector('#btn-dlg-next')?.addEventListener('click', () => {
         if (!isLast) {
           idx++;
           render();
         } else {
           this.closeDialogue();
-          onChoice(undefined);
+          onChoice(undefined, undefined);
         }
       });
 
@@ -328,18 +361,72 @@ class UIOverlay {
         el.addEventListener('click', () => {
           const ci = Number((el as HTMLElement).dataset.choice);
           const chosen = choices?.[ci];
+          pickedChoice = chosen;
           if (chosen?.reply) {
-            pickedChoice = chosen;
             replyText = chosen.reply;
+            render();
+          } else if (extraChoices.length > 0) {
+            postChoiceStep = true;
             render();
           } else {
             this.closeDialogue();
-            onChoice(chosen);
+            onChoice(chosen, undefined);
           }
         });
       });
     };
     render();
+  }
+
+  openFishGiftPickerModal(
+    residentName: string,
+    onPickFish: (fishId: string) => void,
+    onCancel?: () => void
+  ): void {
+    const state = gameStore.getState();
+    const fishSlots = state.inventory.filter((s) => Boolean(getFishById(s.itemId)));
+    const cardsHtml =
+      fishSlots.length === 0
+        ? `<p class="item-card-meta">줄 수 있는 물고기가 가방에 없어요.</p>`
+        : fishSlots
+            .map((s) => {
+              const f = getFishById(s.itemId)!;
+              const rarityLabel =
+                f.rarity === 'rare' ? '귀함 ★ (호감도 +10)' : '호감도 +5';
+              return `
+                <div class="item-card">
+                  <div class="item-card-title">🐟 ${f.name} × ${s.count}</div>
+                  <div class="item-card-meta">${rarityLabel}</div>
+                  <button class="btn btn-primary" data-gift-fish="${f.id}">선물하기</button>
+                </div>
+              `;
+            })
+            .join('');
+
+    this.modalRoot.innerHTML = `
+      <div class="modal-backdrop interactive">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 class="modal-title">🎁 ${residentName}에게 물고기 주기</h2>
+            <button class="btn" id="btn-cancel-gift">취소</button>
+          </div>
+          <p class="item-card-meta" style="margin-bottom:10px;">가방에서 선물할 물고기 1마리를 골라 주세요. (주민별 하루 1회)</p>
+          <div class="grid-list">${cardsHtml}</div>
+        </div>
+      </div>
+    `;
+
+    this.modalRoot.querySelector('#btn-cancel-gift')?.addEventListener('click', () => {
+      this.closeModal();
+      onCancel?.();
+    });
+    this.modalRoot.querySelectorAll('[data-gift-fish]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const fishId = (el as HTMLElement).dataset.giftFish!;
+        this.closeModal();
+        onPickFish(fishId);
+      });
+    });
   }
 
   closeDialogue(): void {

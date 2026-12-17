@@ -425,11 +425,13 @@
     "cat": "friendship",
     "when": {
       "friendshipMin": 50,
-      "notDailyFlag": "doto_gift_today"
+      "notDailyFlag": "gift_today",
+      "inventoryFree": 1,
+      "giftAvailable": true
     },
     "priority": 7,
     "effect": {
-      "setDailyFlag": "doto_gift_today",
+      "setDailyFlag": "gift_today",
       "giveItem": "$giftFurniture"
     },
     "lines": [
@@ -442,7 +444,7 @@
     "id": "doto_f04",
     "cat": "friendship",
     "when": {
-      "memory": "gift:doto",
+      "trigger": "afterGift",
       "friendshipMax": 19
     },
     "priority": 7,
@@ -455,7 +457,7 @@
     "id": "doto_f05",
     "cat": "friendship",
     "when": {
-      "memory": "gift:doto",
+      "trigger": "afterGift",
       "friendshipMin": 20,
       "friendshipMax": 49
     },
@@ -469,7 +471,7 @@
     "id": "doto_f06",
     "cat": "friendship",
     "when": {
-      "memory": "gift:doto",
+      "trigger": "afterGift",
       "friendshipMin": 50
     },
     "priority": 7,
@@ -489,7 +491,7 @@
     "effect": {
       "setFlag": "first_sale_done",
       "friendship": 5,
-      "memory": "sold:first"
+      "memory": "milestone:first_sale"
     },
     "lines": [
       "앗! 손님, 방금 그게… 이 섬 가게의 첫 거래예요!",
@@ -515,14 +517,14 @@
     "when": {
       "flag": "first_sale_done",
       "notFlag": "first_sale_followup",
-      "memory": "sold:first"
+      "memoryBeforeToday": "milestone:first_sale"
     },
     "priority": 9,
     "effect": {
       "setFlag": "first_sale_followup"
     },
     "lines": [
-      "어제 첫 거래, 장부에 예쁘게 적어 놨어요.",
+      "지난번 첫 거래, 장부에 예쁘게 적어 놨어요.",
       "날짜 옆에 별표도 그렸어요. 꼼꼼하죠?"
     ]
   },
@@ -560,7 +562,7 @@
     "id": "doto_e05",
     "cat": "event",
     "when": {
-      "memory": "duel:win"
+      "memoryBeforeToday": "duel:win"
     },
     "priority": 6,
     "lines": [

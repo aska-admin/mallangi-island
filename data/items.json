@@ -156,5 +156,12 @@
       "color": "#d5b4f0",
       "description": "몽이가 직접 그려 선물해 준 따뜻한 섬 풍경 그림."
     }
-  ]
+  ],
+  "giftPool": {
+    "maxPrice": 500,
+    "maxOwned": 3,
+    "doto": ["furn_plant", "furn_chair", "furn_table"],
+    "sora": ["furn_shell_lamp", "furn_plant"],
+    "mong": ["furn_star_rug", "furn_shell_lamp"]
+  }
 }

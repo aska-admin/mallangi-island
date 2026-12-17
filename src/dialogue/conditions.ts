@@ -1,4 +1,4 @@
-import type { DialogueCondition } from '../store/types';
+import type { DialogueCondition, MemoryEvent } from '../store/types';
 import type { DialogueContext } from './provider';
 
 export function daysBetween(dayA: string, dayB: string): number {
@@ -6,6 +6,41 @@ export function daysBetween(dayA: string, dayB: string): number {
   const tB = Date.parse(`${dayB}T00:00:00Z`);
   if (Number.isNaN(tA) || Number.isNaN(tB)) return 999;
   return Math.abs(Math.round((tB - tA) / (24 * 60 * 60 * 1000)));
+}
+
+function toFlagList(val?: string | string[]): string[] {
+  if (val === undefined) return [];
+  return Array.isArray(val) ? val : [val];
+}
+
+export function getCombinedMemories(ctx: DialogueContext): MemoryEvent[] {
+  const rMem = ctx.residentState.memory ?? [];
+  const wMem = ctx.worldMemory ?? [];
+  return [...rMem, ...wMem];
+}
+
+export function findLatestMemoryByType(
+  memories: MemoryEvent[],
+  memType: string
+): MemoryEvent | null {
+  let latest: MemoryEvent | null = null;
+  for (const m of memories) {
+    if (m.type !== memType) continue;
+    if (!latest) {
+      latest = m;
+      continue;
+    }
+    // 날짜가 더 크거나 같으면(나중 항목) 최신으로 취급
+    if (m.day >= latest.day) {
+      latest = m;
+    }
+  }
+  return latest;
+}
+
+export function matchesMemoryDetail(mem: MemoryEvent, memSub?: string): boolean {
+  if (!memSub) return true;
+  return mem.detail === memSub || mem.detail.endsWith(`:${memSub}`);
 }
 
 export function matchesCondition(cond: DialogueCondition, ctx: DialogueContext): boolean {
@@ -43,21 +78,21 @@ export function matchesCondition(cond: DialogueCondition, ctx: DialogueContext):
   }
 
   const hasFlag = (name: string) =>
-    Boolean(residentState.flags?.[name] || ctx.worldFlags?.[name]);
+    Boolean(ctx.worldFlags?.[name] || residentState.flags?.[name]);
   const hasDailyFlag = (name: string) =>
-    Boolean(residentState.dailyFlags?.[name] || ctx.worldDailyFlags?.[name]);
+    Boolean(ctx.worldDailyFlags?.[name] || residentState.dailyFlags?.[name]);
 
-  if (cond.flag && !hasFlag(cond.flag)) {
-    return false;
+  for (const f of toFlagList(cond.flag)) {
+    if (!hasFlag(f)) return false;
   }
-  if (cond.notFlag && hasFlag(cond.notFlag)) {
-    return false;
+  for (const f of toFlagList(cond.notFlag)) {
+    if (hasFlag(f)) return false;
   }
-  if (cond.dailyFlag && !hasDailyFlag(cond.dailyFlag)) {
-    return false;
+  for (const f of toFlagList(cond.dailyFlag)) {
+    if (!hasDailyFlag(f)) return false;
   }
-  if (cond.notDailyFlag && hasDailyFlag(cond.notDailyFlag)) {
-    return false;
+  for (const f of toFlagList(cond.notDailyFlag)) {
+    if (hasDailyFlag(f)) return false;
   }
 
   const minFurn = cond.furnitureCountMin ?? cond.minPlacedFurniture;
@@ -72,6 +107,23 @@ export function matchesCondition(cond: DialogueCondition, ctx: DialogueContext):
     }
   }
 
+  if (cond.inventoryFishMin !== undefined) {
+    const fishCount = ctx.inventoryFishCount ?? 0;
+    if (fishCount < cond.inventoryFishMin) {
+      return false;
+    }
+  }
+
+  if (cond.giftAvailable !== undefined) {
+    const available =
+      ctx.giftAvailable !== undefined
+        ? ctx.giftAvailable
+        : Boolean(ctx.giftFurnitureResolver?.(residentState.id));
+    if (available !== cond.giftAvailable) {
+      return false;
+    }
+  }
+
   if (cond.duelResult !== undefined && ctx.duelResult !== cond.duelResult) {
     return false;
   }
@@ -81,19 +133,27 @@ export function matchesCondition(cond: DialogueCondition, ctx: DialogueContext):
   }
 
   if (cond.memory) {
-    const [memType, memSub] = cond.memory.split(':');
-    const requirePreviousDay = cond.memory === 'sold:first';
-    const hasMem = residentState.memory.some((m) => {
+    const [memType, ...rest] = cond.memory.split(':');
+    const memSub = rest.join(':') || undefined;
+    const memories = getCombinedMemories(ctx);
+    const hasMem = memories.some((m) => {
       if (m.type !== memType) return false;
       // 최근 기억은 오늘·어제(1일 이내) 기준
       const diff = daysBetween(m.day, ctx.dayKey);
       if (diff > 1) return false;
-      // "어제 첫 거래" 후속 대사는 다음 날(dayKey가 지난 뒤) 발동
-      if (requirePreviousDay && m.day === ctx.dayKey) return false;
-      if (!memSub) return true;
-      return m.detail === memSub || m.detail.includes(memSub);
+      return matchesMemoryDetail(m, memSub);
     });
     if (!hasMem) return false;
+  }
+
+  if (cond.memoryBeforeToday) {
+    const [memType, ...rest] = cond.memoryBeforeToday.split(':');
+    const memSub = rest.join(':') || undefined;
+    const memories = getCombinedMemories(ctx);
+    const latest = findLatestMemoryByType(memories, memType);
+    if (!latest) return false;
+    if (!latest.day || latest.day >= ctx.dayKey) return false;
+    if (!matchesMemoryDetail(latest, memSub)) return false;
   }
 
   return true;

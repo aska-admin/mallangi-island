@@ -1,5 +1,10 @@
 import itemsData from '../../data/items.json';
-import type { FurnitureDef, InventoryItem, PlacedFurniture } from '../store/types';
+import type {
+  FurnitureDef,
+  GiftPoolConfig,
+  InventoryItem,
+  PlacedFurniture,
+} from '../store/types';
 
 export function getAllFurniture(): FurnitureDef[] {
   return itemsData.furniture as FurnitureDef[];
@@ -38,47 +43,42 @@ export function calculateSellPrice(basePrice: number, dotoFriendship: number): n
   return Math.round(basePrice * (1 + bonusRate));
 }
 
-// [v1 임시 밸런스] M8 대사 원고 5-4 제안안 임시 적용 — 선우님 확인 후 조정 가능
-// - 주민 성격별 우선 후보에서 보유 수량(가방+집 배치) 3개 미만인 가구 선택
-// - 고가 가구(물고기 어항 1,200코인) 일일 지급 인플레이션 방지를 위해 어항은 1개 미만일 때만 지급
-const GIFT_PREFERENCES: Record<string, string[]> = {
-  doto: ['furn_plant', 'furn_chair', 'furn_table'],
-  sora: ['furn_shell_lamp', 'furn_aquarium'],
-  mong: ['furn_star_rug', 'furn_shell_lamp'],
-};
+export function getGiftPoolConfig(): GiftPoolConfig {
+  return itemsData.giftPool as GiftPoolConfig;
+}
 
-const GIFT_MAX_OWNED_OVERRIDES: Record<string, number> = {
-  furn_aquarium: 1,
-};
-
+/**
+ * [P1-F 임시 확정 — 선우님 확인 후 조정 가능] M8 대사 원고 보정판 5-4 결정판:
+ * - `data/items.json`의 `giftPool`에서 주민별 우선 후보를 읽는다(코드 하드코딩 제거).
+ * - 판매가 `maxPrice`(500코인) 이하만 허용(물고기 어항 1,200·침대 800 제외).
+ * - 이미 `maxOwned`(3개) 이상 보유(가방+집 배치)한 가구는 제외한다.
+ * - 후보가 0개면 `null`을 반환해 `giftAvailable` 조건을 실패시킨다(빈 `{furniture}` 방지).
+ */
 export function pickGiftFurniture(
   residentId: string,
   inventory: InventoryItem[],
   placed: PlacedFurniture[]
-): FurnitureDef {
+): FurnitureDef | null {
+  const pool = getGiftPoolConfig();
+  const maxPrice = typeof pool.maxPrice === 'number' ? pool.maxPrice : 500;
+  const maxOwned = typeof pool.maxOwned === 'number' ? pool.maxOwned : 3;
+  const rawList = pool[residentId];
+  const candidates = Array.isArray(rawList) ? rawList : [];
+
   const ownedCount = (itemId: string) => {
     const inBag = inventory.find((i) => i.itemId === itemId)?.count ?? 0;
     const inHouse = placed.filter((p) => p.itemId === itemId).length;
     return inBag + inHouse;
   };
 
-  const preferred = GIFT_PREFERENCES[residentId] ?? ['furn_plant', 'furn_chair'];
-  for (const id of preferred) {
+  for (const id of candidates) {
     const def = getFurnitureById(id);
-    if (!def) continue;
-    const cap = GIFT_MAX_OWNED_OVERRIDES[id] ?? 3;
-    if (ownedCount(id) < cap) {
+    if (!def || def.price === null) continue;
+    if (def.price > maxPrice) continue;
+    if (ownedCount(id) < maxOwned) {
       return def;
     }
   }
 
-  const buyable = getAllFurniture().filter((f) => f.price !== null);
-  for (const def of buyable) {
-    const cap = GIFT_MAX_OWNED_OVERRIDES[def.id] ?? 3;
-    if (ownedCount(def.id) < cap) {
-      return def;
-    }
-  }
-
-  return getFurnitureById(preferred[0]) ?? buyable[0];
+  return null;
 }
