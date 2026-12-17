@@ -2,7 +2,6 @@ name = "mallangi-island-save"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
-# Cloudflare 대시보드 또는 `wrangler kv namespace create ISLAND_SAVES` 후 ID를 채워 배포하세요.
-# [[kv_namespaces]]
-# binding = "ISLAND_SAVES"
-# id = "<YOUR_KV_NAMESPACE_ID>"
+[[kv_namespaces]]
+binding = "ISLAND_SAVES"
+id = "273ee607514d43ba9dc687f6a7f2ff41"
